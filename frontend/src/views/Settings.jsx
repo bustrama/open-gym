@@ -12,6 +12,7 @@ import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscript
 import { wakeLockSupported } from '../lib/wakelock.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
+import { wants3d } from '../lib/ex3d.js'
 import { MOBILE, isAndroid, shareExport, syncReminder } from '../lib/mobile.js'
 import { checkForUpdate, downloadAndInstall, releasesPage, updatesFromGitHub } from '../lib/update.js'
 import { allowRestNotify, clearRest, testRest, restProblem } from '../lib/rest-notify.js'
@@ -316,6 +317,13 @@ export default function Settings() {
           options={[{ value: 'full', label: t('Full') }, { value: 'mini', label: t('Small') }, { value: 'off', label: t('Hidden') }]}
           value={S.gifSize === 'mini' || S.gifSize === 'off' ? S.gifSize : 'full'}
           onChange={v => update(s => { s.gifSize = v })} />
+      </Row>
+      <Row icon="figureStrength" iconTint="var(--green)" title={t('Animation type')}
+        subtitle={t('3D is available for some exercises. The rest show the GIF.')}>
+        <Segmented className="seg-inline"
+          options={[{ value: '3d', label: '3D' }, { value: 'gif', label: 'GIF' }]}
+          value={wants3d(S) ? '3d' : 'gif'}
+          onChange={v => update(s => { s.exMedia = v })} />
       </Row>
       <Row icon="bell" iconTint="var(--pink)" title={t('Sounds')}>
         {/* Turning Sounds on is a tap: unlock the audio context now so a timer that ends before

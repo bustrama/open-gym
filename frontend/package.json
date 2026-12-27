@@ -26,6 +26,7 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.2",
+    "three": "^0.188.0",
     "zustand": "^5.0.14"
   },
   "devDependencies": {

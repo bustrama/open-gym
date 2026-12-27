@@ -710,6 +710,25 @@ body.chips-dragging *{cursor:inherit}
 .exmedia-x{width:100%;height:320px;display:flex;align-items:center;justify-content:center;color:var(--label-3);font-size:34px}
 .exmedia.compact .exmedia-x{height:120px}
 .exmedia.mini .exmedia-x{height:84px}
+/* 3D demonstration (Media3D.jsx): the body has its own colours, so the tile takes the theme's
+   lighter fill instead of the white the GIFs are drawn on: dark plates and cables still show on it.
+   Heights are those of the picture. */
+.exmedia.is3d{background:var(--surface-3)}
+.ex3d{position:relative;height:320px}
+.ex3d canvas{display:block;width:100%;height:100%;cursor:grab;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ex3d canvas:active{cursor:grabbing}
+.exmedia.compact .ex3d{height:120px}
+.exmedia.mini .ex3d{height:84px}
+.exmedia.big .ex3d{height:min(46vh,420px)}
+.ex3d-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--label-3);font-size:34px;pointer-events:none}
+.ex3d-open{
+  position:absolute;top:9px;right:9px;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:15px;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.ex3d-open::before{content:'';position:absolute;inset:-5px}
+/* whole sentences, not muscle names */
+.ex3d-mistakes .chip{text-transform:none}
 
 .sethead{
   display:flex;align-items:center;gap:8px;padding:0 0 6px;
@@ -1456,6 +1475,7 @@ body.chips-dragging *{cursor:inherit}
   #timer.rest{flex-direction:row;align-items:center;gap:14px}
   #timer.rest .head{flex:1;min-width:0}
   .exmedia img{height:380px}
+  .exmedia:not(.compact):not(.mini):not(.big) .ex3d{height:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
 }
 

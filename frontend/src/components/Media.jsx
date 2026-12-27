@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { imgSrc, gifSrc } from '../lib/exercises.js'
 import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
+import { clipFor, wants3d } from '../lib/ex3d.js'
 import Icon from './Icon.jsx'
+import Media3D from './Media3D.jsx'
 
 // Big autoplaying animation; tap toggles to the still frame. `compact` shrinks it (superset cards).
 // Custom exercises have no media — the animation stays blank by design (issue #11).
@@ -11,6 +13,8 @@ import Icon from './Icon.jsx'
 // future workouts (issue #12). Settings can also turn workout media off entirely
 // (gifSize 'off') — then nothing renders here and the exercise card closes up, exactly like
 // a custom exercise without media. Any other/legacy value behaves as 'full'.
+// An exercise with a 3D clip shows that instead (Media3D.jsx), unless Settings says GIF or the
+// clip cannot play here: then everything below is as it always was.
 export default function Media({ ex, id, compact, minimizable }) {
   const [playing, setPlaying] = useState(true)
   // 'gif' → the animation failed, the still is showing; 'all' → the still failed too. Media is
@@ -19,12 +23,16 @@ export default function Media({ ex, id, compact, minimizable }) {
   // on a white block. Now the still stands in for the animation, a neutral tile stands in for
   // both, and a tap tries again — no text, so nothing new to translate.
   const [failed, setFailed] = useState(null)
+  const [no3d, setNo3d] = useState(false)
   const gifSize = useStore(s => s.S.gifSize)
+  const in3d = useStore(s => wants3d(s.S))
   const update = useStore(s => s.update)
   if (!ex.gif) return null
   if (minimizable && gifSize === 'off') return null
   const mini = minimizable && gifSize === 'mini'
   const toggleSize = e => { e.stopPropagation(); update(s => { s.gifSize = mini ? 'full' : 'mini' }) }
+  const clip = in3d && !no3d && clipFor(ex)
+  if (clip) return <Media3D {...{ ex, clip, id, compact, mini, minimizable, toggleSize }} onFail={() => setNo3d(true)} />
   const showGif = playing && failed == null
   const onError = () => setFailed(showGif ? 'gif' : 'all')
   const onTap = () => {
