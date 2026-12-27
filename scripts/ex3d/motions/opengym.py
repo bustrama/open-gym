@@ -1,9 +1,14 @@
 """Exercises of openGym as variations of one that the library has."""
 from lib import *
 from flow import mirror
-import mistakes
+import mistakes, shapes
+from body import V, X, Y, Z, unit
+import numpy as np
 
 LIKE = {}
+TURN = np.array([[0, 0, 1], [0, 1, 0], [-1., 0, 0]])
+HELD['bar-side'] = G('bar', TURN)       # a long bar held in the middle by one hand
+HELD['kettlebell-side'] = K((0, -1, 0))
 _of = mistakes.of
 def of_(e):
     """The common mistakes go by the name of an exercise, so a variation asks for those of the exercise it comes from."""
@@ -22,7 +27,7 @@ def vary(app, old, name, muscle=None, keys=None, base=None, like=None, **kw):
     a = {**{k: o[k] for k in ('seconds', 'rig', 'camera', 'prop', 'held', 'gear', 'bar')}, 'times': s['times'], 'flow': s['flow'], **s['modes'], **kw}
     m = {k: v for k, v in a.items() if v is not None or k in ('prop', 'held', 'gear', 'rig')}
     ex(name, muscle or 'q', K, base=drop({**s['base'], **(base or {})}), **m)
-    e = ALL[-1]; e['app'] = app.split(); e['set'] = o['set']
+    e = ALL[-1]; e['app'] = app.split(); e['set'] = o['set']; assert sum(q['id'] == e['id'] for q in ALL) == 1, e['id']
     if not muscle: e['muscles'] = o['muscles']
     l = get(like) if like else o; LIKE[e['id']] = LIKE.get(l['id'], (l['id'], l['set'])); return e
 def new(app, set_, name, muscle, keys, *a, like=None, **kw):
@@ -69,3 +74,23 @@ def both(*fs):
     def run(g):
         for f in fs: f(g)
     return run
+def tag(app, set_, like=None, id=None, muscle=None, name=None):
+    """The last exercise was made with a helper of the set: which exercises of the app it is for."""
+    e = ALL[-1]; e['app'] = app.split(); e['set'] = set_
+    if name: e['name'], e['id'] = name, slug(name)
+    if like: l = get(like); LIKE[e['id']] = LIKE.get(l['id'], (l['id'], l['set']))
+    assert sum(q['id'] == e['id'] for q in ALL) == 1, e['id']; return e
+def smith_for(k=None): from sets.a_squat import smith; return lambda g: smith(g, k)
+def disc_on(g, c, n, d=.36, t=.035, color=0x2B2F36):
+    """A weight plate that goes where c(i) says, facing n(i)."""
+    n0 = n if callable(n) else (lambda i: n); g.move(0, d, d, color, lambda i: c(i) - unit(np.asarray(n0(i), float)) * t / 2, lambda i: c(i) + unit(np.asarray(n0(i), float)) * t / 2)
+def on_chest(g, y=.30, z=.17): return lambda i: g.at('waist', i) + g.M[i][1][:, :3] @ V(0, y, z) * g.S
+def chest_way(g): return lambda i: g.M[i][1][:, :3] @ Z
+def ball_low(g, names, r=.29, dz=0., press=.03, z=None):
+    """A gym ball on the floor under `names`: as high as it is, its middle under the middle of that skin."""
+    p = g.skin(names); z0 = p[:, 2].mean() + dz if z is None else z; r_ = r * g.S; q = p[(abs(p[:, 0]) < r_ * .5) & (abs(p[:, 2] - z0) < r_ * .9)]; R = r_
+    # The largest ball on the floor that the body does not go into by more than `press`.
+    for R in np.arange(r_ * 1.25, .12, -.005):
+        d = np.linalg.norm(q - V(0, R, z0), axis=1)
+        if d.min() > R - press: break
+    shapes.ball(g.mesh, [0, R, z0], R, BALLC, 28); return V(0, R, z0)
