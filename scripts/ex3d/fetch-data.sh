@@ -1,5 +1,5 @@
 #!/bin/sh
-# Downloads the files of the 3D exercises (~155 MB) into the folder that is given, from the commit
+# Downloads the files of the 3D exercises (~185 MB) into the folder that is given, from the commit
 # named in data-commit next to this script. Does nothing when that very commit is already there, so
 # it can run on every start; after an update that names another one it brings the folder up to date.
 # They are on a branch of their own, ex3d-data, so that the code stays small.
@@ -16,7 +16,7 @@ if [ "$(cat "$out/.commit" 2>/dev/null)" = "$want" ]; then
   echo "✓ 3D exercises already present — skipping download."
   exit 0
 fi
-echo "↓ Downloading the 3D exercises (~155 MB, once per version of them)…"
+echo "↓ Downloading the 3D exercises (~185 MB, once per version of them)…"
 echo "  MIT: github.com/cihataykas/talktofit-3d-exercises and gym3d. Details in NOTICE.md."
 mkdir -p "$out"
 tmp=$(mktemp -d)

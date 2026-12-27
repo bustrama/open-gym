@@ -12,7 +12,7 @@
 - ➕ **385 new exercises** that only the 3D set has, with muscles, equipment and steps like the rest.
   Ids, names, history and records of the others are untouched. The steps are in English for now.
 - ⚙️ **Settings → Exercise media** switches back to GIF. New exercises have no GIF and stay in 3D.
-- 📦 The files (about 190 MB) are on the branch `ex3d-data`. `docker compose up` downloads them into
+- 📦 The files (about 185 MB) are on the branch `ex3d-data`. `docker compose up` downloads them into
   `media/ex3d` once per version; until they are there the app shows the GIFs.
 
 ## v1.3.8 — 2026-09-20
