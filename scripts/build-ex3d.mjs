@@ -6,8 +6,10 @@
 //   node scripts/ex3d-pics.mjs /path/to/talktofit-3d-exercises     (pictures, for new clips)
 //   node scripts/build-ex3d.mjs /path/to/talktofit-3d-exercises    (needs ffmpeg)
 //
-// The whole library is about 300 MB, so only the clips in MAP are taken, with the bodies,
-// skins and equipment they name. To add an exercise, add a line to MAP and run this again.
+// The whole library is about 300 MB, so only the clips that scripts/ex3d/map.json names under
+// `ship` and `made` are taken, with the bodies, skins and equipment they need. `made` are clips
+// of our own: copy scripts/ex3d/t_opengym.py into motions/sets/ of the library and run
+// `python3 motions/build.py <clip …>` there, then `python3 motions/check.py <clip …>`.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -17,14 +19,12 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pack } from '../frontend/src/lib/ex3d-pack.js'
 
-// Clip in the library → the catalogue ids it stands for. Only the same movement with the same
-// equipment and grip: a wrong demonstration is worse than the plain animation.
+// Clip → the catalogue ids it stands for, from scripts/ex3d/map.json. Only the same movement with
+// the same equipment and grip: a wrong demonstration is worse than the plain animation.
+const table = JSON.parse(readFileSync(new URL('ex3d/map.json', import.meta.url), 'utf8'))
 const MAP = {
-  'barbell-bench-press': ['0025'],
-  'barbell-squat': ['0043'],
-  'lat-pulldown': ['0150', '0198', '2330'],
-  'dumbbell-lateral-raise': ['0334'],
-  'push-up': ['0662'],
+  ...Object.fromEntries(table.ship.map(clip => [clip, Object.keys(table.map).filter(id => table.map[id][0] === 'same' && table.map[id][1] === clip)])),
+  ...table.made,
 }
 
 // The library's muscle names that the app already has a translated word for.
@@ -48,7 +48,7 @@ for (const id of Object.keys(MAP)) {
   const entry = catalogue.get(id)
   if (!entry) throw new Error(`No clip "${id}" in the library`)
   clips[id] = {
-    muscles: entry.muscles.map(m => [MUSCLE[m.name] || m.name, m.share]),
+    muscles: entry.muscles.map(m => [MUSCLE[m.name] || m.name, table.muscles[id]?.[m.name] ?? m.share]),
     mistakes: entry.mistakes.map(m => [m.id, m.region, m.label]),
   }
   for (const sex of ['male', 'female']) {
