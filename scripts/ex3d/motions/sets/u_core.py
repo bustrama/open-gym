@@ -21,11 +21,11 @@ def fl(app, like, *a, **kw): floor(*a, **kw); return T(app, like)
 # --- crunches
 fl('3016', 'crunches', 'Curl-Up with One Leg Straight', 'co ob.3', [dict(bend=0), dict(bend=22, lean=-88, nod=4)], 3.2, REP, {**FEET, 'hfL': 92, 'kbL': 4, 'apL': 20, 'u': (.52, -1, -.16), 'el': (1, 0, -.1), 'eb': 66, 'tw': 176}, legL='fk', lf='w')
 fl('0267', 'crunches', 'Crunch with Hands Overhead', 'co ob.3', CR, 2.8, REP, {**FEET, 'u': (.02, 1, .16), 'el': (1, 0, .3), 'eb': 8, 'tw': 90})
-fl('2429', 'crunches', 'Frog Crunch', 'co ob.5 hf.6', [dict(bend=0, hf=128, kb=112), dict(bend=42, lean=-80, nod=12, hf=166, kb=122)], 3.0, REP, {'ha': 46, 'hr': 34, 'ap': 14, **HEAD}, **LEGF)
-fl('0469', 'crunches', 'Groin Crunch', 'co ob.3 ad.2', CR, 2.8, REP, {'hf': 128, 'kb': 112, 'ha': 50, 'hr': 38, 'ap': 14, **XCH}, **LEGF)
+fl('2429', 'crunches', 'Frog Crunch', 'co ob.5 hf.6', [dict(bend=0, hf=128, kb=96), dict(bend=42, lean=-80, nod=12, hf=166, kb=122)], 3.0, REP, {'ha': 46, 'hr': 34, 'ap': 14, **HEAD}, **LEGF)
+fl('0469', 'crunches', 'Groin Crunch', 'co ob.3 ad.2', CR, 2.8, REP, {'hf': 130, 'kb': 92, 'ha': 50, 'hr': 38, 'ap': 14, **XCH}, **LEGF)
 fl('3640', 'crunches', 'Knee-Touch Crunch', 'co ob.3', [dict(bend=0, u=(.10, -.82, .62)), dict(bend=40, lean=-82, nod=12, u=(.10, -.50, .90))], 2.8, REP, {**FEET, 'el': (1, -.2, -.2), 'eb': 8, 'tw': 172})
 def bench_feet(g): y = g.skin(('footL', 'footR'))[:, 1].min(); a = g.at('ankleR'); g.mat(-1.7, -.35); bench_at(g, -.55, .55, y + .004, a[2] + .02, .34)
-fl('1495', 'crunches', 'Oblique Crunch with Feet on a Bench', 'ob co.9', [dict(bend=0), dict(bend=36, lean=-86, nod=10, twist=26)], 3.0, REP, {'fy': .42, 'fz': -.06, 'fw': .06, 'fo': 5, 'fp': 0, 'kn': (.06, 1, 0), 'hip': (0, 0, -.60), **{k + 'L': v for k, v in HEAD.items()}, 'uR': (.50, -1, -.05), 'elR': (1, 0, -.3), 'ebR': 10, 'twR': 176}, gear=bench_feet)
+fl('1495', 'crunches', 'Oblique Crunch with Feet on a Bench', 'ob co.9', [dict(bend=0), dict(bend=36, lean=-86, nod=10, twist=26, uR=(.50, -1, .55))], 3.0, REP, {'fy': .42, 'fz': -.06, 'fw': .06, 'fo': 5, 'fp': 0, 'kn': (.06, 1, 0), 'hip': (0, 0, -.60), **{k + 'L': v for k, v in HEAD.items()}, 'uR': (.50, -1, -.05), 'elR': (1, 0, -.3), 'ebR': 10, 'twR': 176}, gear=bench_feet)
 fl('0635', 'crunches', 'Oblique Crunch on the Floor', 'ob co.8', [dict(bend=2, side=0), dict(bend=26, lean=-84, side=10, nod=8)], 3.0, REP, {'pturn': -52, 'twist': 44, 'hf': 34, 'kb': 40, 'haL': -8, 'haR': 0, 'ap': 16, **{k + 'L': v for k, v in HEAD.items()}, 'uR': (.18, -.86, .55), 'elR': (1, -.3, -.3), 'ebR': 88, 'twR': 150}, leg='fk')
 fl('0871', 'crunches', 'Tuck Crunch', 'co ob.3 hf.2', CR, 2.8, REP, {'hf': 178, 'kb': 92, 'ha': 3, 'ap': 10, **XCH}, **LEGF)
 BC = dict(hip=(0, .56, -.42), fw=.11, fo=12, fz=.10, kn=(.25, .5, 1), nod=4); BCK = [dict(lean=-78, bend=-10), dict(lean=-74, bend=30, nod=12)]
@@ -41,13 +41,13 @@ hl = lambda s: dict(bend=30, lean=-84, nod=8, side=s * 17); HT = dict(u=(.24, -1
 fl('0006', 'crunches', 'Alternating Heel Touches', 'ob co.9', [hl(1), hl(-1)], 2.6, [(0, 0), (.06, 0), (.46, 1), (.56, 1), (.96, 0), (1, 0)], {**FEET, 'hip': (0, 0, -.48), **HT})
 # --- sit-ups
 fl('0001', 'sit-up', 'Three-Quarter Sit-Up', CO, [dict(bend=26, lean=-78, nod=12), dict(bend=18, lean=-22, nod=6)], 3.0, REP, {**FEET, **HEAD}); fl('0508 3679', 'sit-up', 'Sit-Up with Arms Crossed', CO, UPS, 3.4, UPT, {**FEET, **XCH})
-UPL = [dict(bend=0), dict(bend=34, lean=-74, nod=14), dict(bend=8, lean=0, nod=2)]
-fl('3202', 'sit-up', 'Half Sit-Up with Straight Legs', CO, [dict(bend=0, u=(.24, -1, .0)), dict(bend=34, lean=-74, nod=14, u=(.24, -1, .15)), dict(bend=6, lean=0, nod=2, u=(.30, -1, .0))], 3.8, UPT, {**FLAT, 'el': (1, 0, -.3), 'eb': 10, 'tw': 176}, **LEGF); fl('3203', 'sit-up', 'Prisoner Half Sit-Up', CO, UPL, 3.8, UPT, {**FLAT, **HEAD}, **LEGF)
-fl('3204', 'sit-up', 'Full Sit-Up with Arms Overhead', CO + ' h.3', [dict(bend=0, u=(.06, 1, .10)), dict(bend=34, lean=-74, nod=14, u=(.05, .8, .7)), dict(bend=42, lean=42, nod=10, u=(.05, .40, 1))], 4.2, UPT, {**FLAT, 'el': (1, 0, .2), 'eb': 8, 'tw': 120}, **LEGF)
+UPL = [dict(bend=0), dict(bend=34, lean=-74, nod=14), dict(bend=8, lean=0, nod=2, hf=99, kb=10)]
+fl('3202', 'sit-up', 'Half Sit-Up with Straight Legs', CO, [dict(bend=0, u=(.24, -1, .0)), dict(bend=34, lean=-74, nod=14, u=(.24, -1, .15)), dict(bend=6, lean=0, nod=2, u=(.30, -1, .0), hf=99, kb=10)], 3.8, UPT, {**FLAT, 'el': (1, 0, -.3), 'eb': 10, 'tw': 176}, **LEGF); fl('3203', 'sit-up', 'Prisoner Half Sit-Up', CO, UPL, 3.8, UPT, {**FLAT, **HEAD}, **LEGF)
+fl('3204', 'sit-up', 'Full Sit-Up with Arms Overhead', CO + ' h.3', [dict(bend=0, u=(.06, 1, .10)), dict(bend=34, lean=-74, nod=14, u=(.05, .8, .7)), dict(bend=42, lean=42, nod=10, u=(.05, 1, .50), hf=101, kb=11)], 4.2, UPT, {**FLAT, 'el': (1, 0, .2), 'eb': 8, 'tw': 120}, **LEGF)
 fl('0641', 'press-sit-up', 'Otis Up', CO + ' fd.5 tr.4', [dict(bend=0, u=(.24, -1, .45), eb=122), dict(bend=30, lean=-70, nod=12, u=(.16, -.2, 1), eb=84), dict(bend=8, lean=-12, u=(.055, 1, .10), eb=8)], 3.8, UPT, {**FEET, 'el': (1, -.4, -.2), 'tw': 90}, gear=both(matf(), plate_up()))
 decl('Barbell Decline Press Sit-Up', [dict(bend=0, u=(.0, -.05, 1), eb=8), dict(bend=30, lean=-86, nod=14, u=(.0, .15, 1), eb=8), dict(bend=8, lean=-16, u=(.02, 1, .10), eb=8)], 4.0, UPT, dict(el=(1, -.1, .1), tw=90), CO + ' fd.5 tr.5 ch.4', prop='bar-light', rig='grip'); T('0071', 'press-sit-up')
 def band_back(g): z = -1.95; g.beam([0, 0, z], [0, 1.1, z], .08); g.box([0, .02, z], [.5, .04, .4]); [(g.stretch(V(s * .03, .74, z), lambda i, k=k: g.grip(k, i), .024), g.handle(k, .045, BAND)) for s, k in SIDES_]; g.mat(-1.6, .4)
-fl('0992', 'press-sit-up', 'Band Push Sit-Up', CO + ' fd.4', [dict(bend=0, u=(.02, -.05, 1)), dict(bend=30, lean=-74, nod=14, u=(.02, .0, 1)), dict(bend=8, lean=-6, u=(.02, .02, 1))], 3.8, UPT, {**FLAT, 'el': (1, -.2, 0), 'eb': 8, 'tw': 100}, gear=band_back, rig='grip', **LEGF)
+fl('0992', 'press-sit-up', 'Band Push Sit-Up', CO + ' fd.4', [dict(bend=0, u=(.02, -.05, 1)), dict(bend=30, lean=-74, nod=14, u=(.02, .0, 1)), dict(bend=8, lean=-6, u=(.02, .02, 1), hf=99, kb=10)], 3.8, UPT, {**FLAT, 'el': (1, -.2, 0), 'eb': 8, 'tw': 100}, gear=band_back, rig='grip', **LEGF)
 # --- jack-knives. The band goes from the ankles to a post at the feet
 def ankle_band(y=.10, z=1.35, sides='LR'):
     def g_(g):
@@ -92,7 +92,7 @@ def foot_hold(g): matf(-.9, .4)(g); y = g.at('ankleL')[1] + .075; z = g.at('ankl
 tw('0846 2371', 'Weighted Russian Twist with Feet Held', dict(hf=126, kb=74), foot_hold); tw('0845', 'Weighted Russian Twist with Legs Up', dict(hf=118, kb=18, ap=18, lean=-44), m='ob co.9 hf.6')
 def tball(g): ball_low(g, ('pelvis', 'thigh'), .30, z=g.at('hips')[2] + .02, press=.03)
 tw('0849', 'Weighted Seated Twist on Stability Ball', {**{k: None for k in ('hf', 'kb', 'ha', 'ap', 'nod')}, 'hip': (0, .60, -.30), 'lean': 0, 'bend': 0, 'fw': .13, 'fo': 14, 'fz': .12, 'kn': (.3, .4, 1), 'h': (-.05, -.26, .40)}, tball, root='fix', leg=None, lf=None, on=None); based(); m_ = ALL[-1]['spec']['modes']; [m_.pop(k) for k in ('leg', 'lf', 'on')]
-tw('2329', 'Seated Spine Twist', {'lean': 0, 'bend': 0, 'nod': 0, 'hf': 92, 'kb': 4, 'ha': 2, 'ap': 4, 'h': None, 'th': None, 'u': (.10, -.10, 1), 'el': (1, -.2, 0), 'eb': 96, 'tw': 176}, arm='fk', like='bodyweight-russian-twist', t=42, sec=3.8, m='ob co.7 lb.3', rig='palm'); based()
+tw('2329', 'Seated Spine Twist', {'lean': 0, 'bend': 0, 'nod': 0, 'hf': 101, 'kb': 13, 'ha': 2, 'ap': 4, 'h': None, 'th': None, 'u': (.10, -.10, 1), 'el': (1, -.2, 0), 'eb': 96, 'tw': 176}, arm='fk', like='bodyweight-russian-twist', t=42, sec=3.8, m='ob co.7 lb.3', rig='palm'); based()
 # --- on a declined bench
 decl('Negative Crunch', [dict(bend=20, lean=-66, nod=10), dict(bend=30, lean=-92, nod=12)], 4.0, LOWER, XCH, 'co ob.3 hf.3'); T('0634', 'decline-crunch')
 TWS = lambda s: [dict(bend=2), dict(bend=36, lean=-86, nod=14, twist=s * 10), dict(bend=18, lean=-34, nod=6, twist=s * 34)]
@@ -133,7 +133,7 @@ def EPK(ang, **m): return ep(0, **m)
 a_k = np.degrees(np.arcsin((.042 + .235 - .16) / .93)); KPL = dict(lean=90 - a_k, hf=0, kb=42, ap=50)
 def tapk(s): o = 'LR'['RL'.index(s)]; return {**KPL, **{q + o: v for q, v in fore(0).items()}, 'u' + s: (.10, -.55, .85), 'el' + s: (1, -.6, -.2), 'eb' + s: 142, 'tw' + s: 120, 'tw' + o: 180}
 kr = {**KPL, **{q + s: v for q, v in fore(0).items() for s in 'LR'}, 'twL': 180, 'twR': 180}
-ex('Kneeling Plank Shoulder Tap', 'co ob.6 fd.4 g.3', [kr, tapk('L'), tapk('R')], 4.0, ALT, {'ha': 2, 'nod': -8, 'pin': (0, .056, 0)}, root='pin', at='elbows', leg='fk', gear=matf(-1.5, .45), camera=(1, .22, .4)); T('3239', 'front-plank-on-elbows')
+ex('Kneeling Plank Shoulder Tap', 'co ob.6 fd.4 g.3', [kr, tapk('L'), tapk('R')], 4.0, ALT, {'ha': 2, 'nod': -8, 'pin': (0, .112, 0)}, root='pin', at='elbows', leg='fk', gear=matf(-1.5, .45), camera=(1, .22, .4)); T('3239', 'front-plank-on-elbows')
 def back_plate(g): q = skin_part(g.b, ('chest', 'pelvis'), 2).pose(g.M[0]); c = g.at('waist') + g.M[0][1][:, :3] @ V(0, .02, 0); m = q[(abs(q[:, 0]) < .1) & (abs(q[:, 2] - c[2]) < .16)]; matf(-1.7, .45)(g); g.fix(0, .36, .36, RUBBER, V(0, m[:, 1].max() - .004, c[2]), V(0, m[:, 1].max() + .032, c[2]))
 eplank('Weighted Front Plank', 'co g.4 fd.4 q.3', [ep(0), ep(1)], gear=back_plate); T('2135', 'front-plank-on-elbows')
 eplank('Butt-Ups', 'co ob.5 fd.5 hf.3', [ep(0), {**ep(14), 'lean': 118, 'hf': 48, 'ap': -8, 'nod': 10}], 3.0, REP); T('0870', 'front-plank-on-elbows')
@@ -153,14 +153,14 @@ ex('Cross-Body Mountain Climber', 'co ob.8 hf.7 fd.5', mk, 1.7, None, mcb['base'
 # --- side planks
 ESP = 'elbow-side-plank'
 def abd(k): return dict(haR=k)
-sidep('Side Bridge Hip Abduction', 'ob ab.9 co.8 g.6', [dict(haR=0), dict(haR=40)], 3.2, REP, HIPT); T('1774', ESP); sidep('Side Bridge with Hip Raise', 'ob co.8 ab.6 g.4', [dict(side=-15, pside=TILT + 11), dict(side=0)], 3.0, REP, HIPT); T('0705', ESP)
+sidep('Side Bridge Hip Abduction', 'ob ab.9 co.8 g.6', [dict(haR=0), dict(haR=40)], 3.2, REP, HIPT); T('1774', ESP); sidep('Side Bridge with Hip Raise', 'ob co.8 ab.6 g.4', [dict(side=-15, pside=TILT + 11, pin=(.62, .235, 0)), dict(side=0)], 3.0, REP, HIPT); T('0705', ESP)
 def bench_el(g): y = g.skin(('fore0L', 'fore1L'))[:, 1].min(); x, _, z = g.at('elbowL'); g.slab([x, y - .04, z + .12], UP_, (.34, 1.0, .08)); [(g.beam([x, 0, q], [x, y - .08, q], .06), g.box([x, .02, q], [.42, .04, .06])) for q in (z - .24, z + .48)]; g.box([.25, .006, .10], [1.3, .012, .75], BLUE, .005)
 ex('Bodyweight Incline Side Plank', 'ob co.8 g.4 ab.5', [dict(side=-9, pside=62), dict(side=0, pside=56)], 3.2, REP, {**SP, **HIPT}, root='pin', at='ankleL', leg='fk', camera=(.25, .22, 1), gear=bench_el); T('3544', ESP)
 def arc_plank(pt, **m): e = elbows_on(0); return dict(pturn=pt, **m)
 e0 = elbows_on(0); RAISE = dict(uR=(1, .0, .05), elR=(0, 0, -1), ebR=5, twR=90)
 FPT = dict(uL=(.02, -1, 0), elL=(0, 0, -1), ebL=90, twL=180)
-ex('Front Plank with Twist', 'ob co.9 fd.4 g.3', [dict(lean=90 - e0, ap=e0 - 24, **fore(0)), dict(lean=84, pturn=80, twist=0, uL=(1, -.02, .06), elL=(0, -.2, -1), ebL=88, twL=180, uR=(1, .02, 0), elR=(0, -.2, -1), ebR=5, twR=90, ap=8)], 4.4, REP, {**PLEG, 'tw': 180, 'pin': (0, .056, 0), 'nod': 0, 'ha': 1.5}, root='pin', at='elbowL', leg='fk', gear=matf(-1.7, .45), camera=(.6, .22, 1)); T('0464', ESP)
-ex('Dumbbell Side Plank with Rear Fly', 'ob co.9 rd.8 ub.5 fd.4', [dict(hp, uR=(.02, -.25, 1), elR=(1, 0, .1), ebR=12, twR=90), dict(lean=78, pturn=80, ap=8, uR=(1, .02, 0), elR=(0, -.2, -1), ebR=6, twR=90)], 4.0, REP, {**HPB, 'hL': (.02, 0, 0), 'ha': 1.5}, arm='fk', armL='flat', prop='dumbbell-small', held='R', **{**HPM, 'camera': (.6, .22, 1)}); T('3664', 'dumbbell-side-plank')
+ex('Front Plank with Twist', 'ob co.9 fd.4 g.3', [dict(lean=90 - e0, ap=e0 - 24, **fore(0)), dict(lean=88.5, pturn=80, twist=0, uL=(1, -.02, .06), elL=(0, -.2, -1), ebL=88, twL=180, uR=(1, .02, 0), elR=(0, -.2, -1), ebR=5, twR=90, ap=8)], 4.4, REP, {**PLEG, 'tw': 180, 'pin': (0, .056, 0), 'nod': 0, 'ha': 1.5}, root='pin', at='elbowL', leg='fk', gear=matf(-1.7, .45), camera=(.6, .22, 1)); T('0464', ESP)
+ex('Dumbbell Side Plank with Rear Fly', 'ob co.9 rd.8 ub.5 fd.4', [dict(hp, uR=(.02, -.25, 1), elR=(1, 0, .1), ebR=12, twR=90), dict(pin=(0, .13, -back - L), lean=74, pturn=80, ap=8, uR=(1, .02, 0), elR=(0, -.2, -1), ebR=6, twR=90)], 4.0, REP, {**HPB, 'hL': (.02, 0, 0), 'ha': 1.5}, arm='fk', armL='flat', prop='dumbbell-small', held='R', **{**HPM, 'camera': (.6, .22, 1)}); T('3664', 'dumbbell-side-plank')
 def leg_bench(g): q = g.at('ankleR'); y = g.skin(('footR',))[:, 1].min(); g.slab([q[0] + .02, y - .042, 0], UP_, (.36, 1.0, .08)); [(g.beam([q[0] + .02, 0, z], [q[0] + .02, y - .10, z], .06), g.box([q[0] + .02, .02, z], [.42, .04, .06])) for z in (-.36, .36)]
 cp = get('copenhagen-plank')['spec']; ex('Side Plank Hip Adduction', 'ad ob.8 co.7 g.3', [dict(pside=95, side=-21, haL=2, haR=-2), dict(pside=87, side=0, haL=1, haR=1)], 3.6, REP, {**{k: v for k, v in cp['base'].items() if k not in ('hfL', 'kbL', 'uR', 'elR', 'ebR', 'twR')}, 'hfL': 0, 'kbL': 3, **HIPT}, gear=get('copenhagen-plank')['gear'], **cp['modes']); T('1775', 'copenhagen-plank')
 # --- hanging
@@ -185,6 +185,6 @@ capt('0709', 'Side Hip Raise on Parallel Bars', [dict(hf=62, kb=88, ha=2), sd(1,
 def rot(app, name, gear, base, m='ob co.8 fd.3', t=36, **kw): ex(name, m, [dict(twist=t, look=-8), dict(twist=-t, look=8)], 3.6, REP, {'h': (-.150, -.06, .60), 'th': (0, 1, 0), 'el': (.8, -1, -.2), **base}, **{'arm': 'ik', 'af': 'c', 'rig': 'grip', 'gear': gear, 'camera': (-.35, .24, 1), **kw}); T(app, 'cable-wood-chopper')
 rot('2399', 'Cable Seated Twist', both(PB, side_cable(1.05)), SITP, root='fix'); rot('0243', 'Cable Twist', side_cable(1.35), {**SW, 'fw': .10, 'lean': 0, 'drop': .02})
 def low_band(g): x = 1.25; g.beam([x + .04, 0, .10], [x + .04, 1.2, .10], .07); g.box([x + .04, .02, .10], [.4, .04, .5]); g.stretch(V(x, .55, .10), lambda i: g.mid(i), .024); [g.handle(k, .045, BAND) for k in 'LR']; g.mat(-.4, 1.1)
-rot('1011', 'Band Seated Twist', low_band, dict(hip=(0, .105, 0), lean=0, hf=90, kb=8, ha=4, ap=0), root='fix', leg='fk', lf='w')
+rot('1011', 'Band Seated Twist', low_band, dict(hip=(0, .135, 0), lean=0, hf=90, kb=8, ha=4, ap=0), root='fix', leg='fk', lf='w')
 ex('Band Vertical Pallof Press', 'co ob.9 fd.5', [dict(h=(-.150, -.18, .22)), dict(h=(-.150, .60, .08))], 3.8, REP, {**SW, 'fw': .10, 'drop': .02, 'th': (0, .4, -1), 'el': (.8, -1, .1)}, arm='ik', rig='grip', gear=side_band(1.22), camera=(-.35, .24, 1)); T('1015', 'pallof-press')
 ex('Cable Side Crunch', 'ob co.6', [dict(side=6), dict(side=-24, pside=-2)], 3.2, REP, {**SW, 'fw': .085, 'uL': (.42, .30, .35), 'elL': (1, -.8, .1), 'ebL': 118, 'twL': 92, 'uR': HANG['u'], 'elR': HANG['el'], 'ebR': 12, 'twR': 88}, root='balx', rig='grip', gear=lambda g: (lambda p: g.cable(p, g.d_handle('L', p)))(g.side_tower(-.52, 2.15, .10)), camera=(-.2, .22, 1)); T('0223', 'cable-side-bend')

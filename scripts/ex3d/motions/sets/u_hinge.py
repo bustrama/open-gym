@@ -30,8 +30,8 @@ def march(): a = up_(27); L = up_(25, fyL=.30, fzL=-.22, fpL=14); return [a, L, 
 vary('3561', 'glute-bridge', 'Glute Bridge March', 'g h.7 hf.5 co.5', march(), times=ALT, seconds=4.8)
 def bench_feet(g): y = g.skin(('footL', 'footR'))[:, 1].min(); a = g.at('ankleR'); g.mat(-1.45, -.35); bench_at(g, -.55, .55, y + .004, a[2] + .02, .34)
 FB = dict(fy=.42, fz=-.10, fp=-4, kn=(.12, 1, 0))
-vary('3523', 'glute-bridge', 'Glute Bridge Two Legs on Bench', 'g h.95 co.3', [up_(8), up_(36)], base=FB, gear=bench_feet)
-vary('3562', 'barbell-glute-bridge', 'Barbell Glute Bridge Two Legs on Bench', 'g h.95 co.3', [up_(8), up_(36)], base=FB, gear=lambda g: (bench_feet(g), on_hips(g)))
+vary('3523', 'glute-bridge', 'Glute Bridge Two Legs on Bench', 'g h.95 co.3', [up_(8), dict(up_(33), nod=24)], base=FB, gear=bench_feet)
+vary('3562', 'barbell-glute-bridge', 'Barbell Glute Bridge Two Legs on Bench', 'g h.95 co.3', [up_(8), dict(up_(33), nod=24)], base=FB, gear=lambda g: (bench_feet(g), on_hips(g)))
 vary('1422', 'glute-bridge', 'Pelvic Tilt into Bridge', 'g h.7 co.6', [{**up_(0), 'bend': -9}, {**up_(1), 'bend': 8}, up_(27)], times=[(0, 0), (.04, 0), (.24, 1), (.32, 1), (.55, 2), (.64, 2), (.84, 1), (.97, 0), (1, 0)], seconds=5.2)
 def hip_band(g):
     g.mat(-1.45, .15); c = g.lay(lambda i: g.at('hips', i) + V(0, .10, .02), UP_, ('pelvis', 'thighL', 'thighR', 'chest'), .16, .03, press=.010); z = g.at('hips')[2] + .02
@@ -42,4 +42,4 @@ vary('0730', 'single-leg-slider-leg-curl', 'Single-Leg Platform Slide', 'h ca.3 
 vary('1417', 'stability-ball-leg-curl', 'Exercise Ball One-Legged Hamstring Curl', 'h g.9 co.5 ca.4', [{**up_(20), 'fzR': .21, 'fpR': -52, 'hf': 118, 'kb': 6}, {**up_(35), 'fzR': -.06, 'fpR': -8, 'nod': 33, 'hf': 178, 'kb': 6}], base=dict(fwR=.03, haL=8, apL=20), legL='fk', lf='w', gear=lambda g: swiss_r(g))
 def swiss_r(g): B = .28; a = lambda i: g.at('ankleR', i); g.mat(-1.5, -.5); g.move(2, 2 * B, 2 * B, BALLC, lambda i: V(0, 0, a(i)[2] + .01), lambda i: V(0, 2 * B, a(i)[2] + .01))
 # --- one that was open: lifts the chest a little from the forearms
-vary('1362', 'abdominals-stretch-variation-three', 'Sphinx', 'lb ub.4 co.3', [dict(lean=89, bend=-3, nod=0, u=(.40, -.45, .85), eb=72), dict(bend=-17, nod=-12)], like='supermans')
+vary('1362', 'abdominals-stretch-variation-three', 'Sphinx', 'lb ub.4 co.3', [dict(lean=89, bend=-3, nod=0, u=(.40, -.40, .90), eb=72), dict(bend=-17, nod=-12)], like='supermans')

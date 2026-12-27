@@ -9,7 +9,7 @@ BC = back_bar(); BP = dict(prop='bar', arm='bar', barf='back')
 # --- machines
 legpress('Machine Leg Press Wide Stance', 'q ad.8 g.8 h.35', x=.23); tag('0740', 'c_legs', 'machine-leg-press'); ALL[-1]['spec']['base'].update(fo=24, kn=(.75, 1, -.2))
 n6 = V(0, np.sin(np.radians(6)), np.cos(np.radians(6)))
-legpress('Lever Seated Calf Press', 'ca', a=6, recline=-28, lie_=62, hip=(0, .52, -.45), plates=False, keys=[dict(ft=(.10, *(n6 * .795)[1:]), fp=-112), dict(ft=(.10, *(n6 * .84)[1:]), fp=-62)], sec=3.0); tag('1385', 'c_legs', 'calf-press')
+legpress('Lever Seated Calf Press', 'ca', a=6, recline=-28, lie_=62, hip=(0, .52, -.45), plates=False, keys=[dict(ft=(.10, *(n6 * .795)[1:]), fp=-112), dict(ft=(.10, *(n6 * .84)[1:]), fp=-62)], sec=3.0); tag('1385 2335', 'c_legs', 'calf-press')
 legpress('Sled One-Leg Calf Press', 'ca', single=True, keys=[dict(ft=(.10, *(V(0, .7071, .7071) * .80)[1:])), dict(ft=(.10, *(V(0, .7071, .7071) * .845)[1:]))], sec=3.0); tag('1392', 'c_legs', 'calf-press'); ALL[-1]['spec']['keys'][0]['fpR'] = -150; ALL[-1]['spec']['keys'][1]['fpR'] = -100
 vary('0741', 'machine-hack-squat', 'Sled Close-Stance Hack Squat', 'q g.75 ad.25', base=dict(fw=.035, fo=4, kn=(.08, .3, 1)))
 HC = dict(times=(.05, .40, .52, .93), seconds=2.8, ball=True)
@@ -40,7 +40,7 @@ vary('3235', 'eccentric-nordic-assisted', 'Cable Assisted Inverse Leg Curl', key
 def bench_legs(g): y = np.sort(g.skin(('thigh', 'pelvis'))[:, 1])[20]; h = g.at('hips'); bench_at(g, h[2] - 1.02, h[2] + .06, y, 0, .32, 'z'); r = g.roller(.86, -.085)(0); [g.beam([s * .20, y - .06, r[2]], [s * .20, r[1], r[2]], .035) for s in (-1, 1)]
 backext('Bench Hyperextension', 'lb g.9 h.8', 2, 90, 128, y=.80, gear=bench_legs); tag('0488', 'e_glutes', 'back-extension')
 def on_ball(g): h = g.at('hips'); ball_low(g, ('pelvis', 'chest', 'thigh'), .30, z=h[2] + .10)
-BX = dict(hf=-37, kb=4, ap=38, ha=5); SIDES = dict(hd=None, u=(.16, -1, -.12), el=(.6, 0, -1), eb=10, tw=100)
+BX = dict(hf=-61, kb=4, ap=42, ha=5); SIDES = dict(hd=None, u=(.16, -1, -.12), el=(.6, 0, -1), eb=10, tw=100)
 def ballext(name, app, base={}, hi=52, lo=96, y=.64, m='lb g.9 h.7', keys=None, **kw):
     backext(name, m, 45, hi, lo, {**BX, **base}, y=y, gear=kw.pop('gear', on_ball), **kw); e = tag(app, 'e_glutes', 'machine-45-degree-back-extension')
     if keys: e['spec']['keys'] = keys

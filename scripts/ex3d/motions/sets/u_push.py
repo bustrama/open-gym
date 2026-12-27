@@ -8,7 +8,7 @@ from sets.h_press import mpress, two, SPLIT, one, CK, MK, seat_back, SIT, CH, IN
 S = 'g_push'
 def pu(app, like, *a, **kw): pushup(*a, **kw); return tag(app, S, like)
 a_, b_, L_ = plank(0, 0, .512); a2, _, _ = plank(0, 0, .20, share=.3); Z0 = -b_ - L_
-def spider(s): k = dict(lean=90 - a2, ap=a2 - 24, hfR=105, kbR=118, haR=80, hrR=0, apR=20, twist=0, pin=(0, .263, -.098)); return k if s > 0 else mirror(k)
+def spider(s): k = dict(lean=90 - a2, ap=a2 - 24, hfR=106, kbR=128, haR=82, hrR=-40, apR=72, twist=0, pin=(0, .263, -.098)); return k if s > 0 else mirror(k)
 ex('Spider Crawl Push-Up', 'ch tr.8 fd.7 co.6 ob.5 hf.4', [dict(lean=90 - a_, ap=a_ - 24, pin=(0, .556, -.132)), spider(1), spider(-1)], 5.6, ALT, {'h': (.27, 0, 0), 'el': (.75, .1, -.75), 'hf': 0, 'kb': 3, 'ha': 2.5, 'nod': -10}, root='pin', at='shoulders', leg='fk', arm='flat', camera=(1, .25, .35)); tag('0778', S, 'push-up')
 pu('0725', 'push-up', 'Single-Arm Push-Up', 'ch tr.9 fd.8 co.7 ob.5', wide=.10, el=(.45, .1, -.9), low=.24, base=dict(ha=13, uR=(.50, .22, -1), elR=(1, .30, -.35), ebR=96, twR=90), armL='flat', camera=(-1, .25, .35)); ALL[-1]['spec']['modes'].pop('arm', 0)
 def bosu_low(g): z = g.mid(0)[2] * 0; bosu(g, 0, z, .20, .33)

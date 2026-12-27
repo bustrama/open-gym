@@ -19,8 +19,8 @@ IN2 = ((0, 0, -1), (0, 0, -1)); CLOSE = ((.24, 0, -1), (.24, 0, -1)); WIDE = ((-
 def blaster(g):
     """The arm blaster: a plate on a strap round the neck that keeps the elbows in front of the body."""
     e = (g.at('elbowL') + g.at('elbowR')) / 2; q = g.skin(('waist', 'chest')); z = q[(abs(q[:, 1] - e[1]) < .05) & (abs(q[:, 0]) < .06), 2].max() + .018; w = abs(g.at('elbowL')[0]) + .05
-    g.box([0, e[1] + .01, z], [w * 1.55, .10, .012], STEEL); [g.beam([s * w * .76, e[1] + .01, z], [s * (w + .02), e[1] + .01, z - .075], .02, STEEL) for s in (-1, 1)]
-    n = g.at('neck'); [g.stretch(V(s * w * .55, e[1] + .05, z), V(s * .085, n[1] + .02, n[2] + .06), .03, STRAP) for s in (-1, 1)]
+    g.box([0, e[1] + .01, z], [w * 1.55, .10, .012], STEEL); [g.beam([s * w * .76, e[1] + .01, z], [s * (w + .02), e[1] + .01, z - .075], .02, color=STEEL) for s in (-1, 1)]
+    n = g.at('neck'); [g.beam([s * w * .55, e[1] + .05, z], [s * .075, n[1] - .02, n[2] + .115], .016, color=STRAP) for s in (-1, 1)]
 BL = (.02, -1, .10), (.02, -1, .16)
 def ballsit(g): y, z = sat_on(g); ball_low(g, ('pelvis', 'thigh'), .30, z=g.at('hips')[2] + .02, press=.03)
 BALLS = {**SEATB, 'hip': (0, .60, -.30), 'fz': .14}; BS = dict(root='fix', gear=ballsit, base=BALLS)
@@ -48,10 +48,10 @@ cu('2402', 'dumbbell-hammer-curl', 'Dumbbell Hammer Curl with Arm Blaster', HM, 
 cu('0285', 'dumbbell-standing-single-arm-curl', 'Alternating Dumbbell Curl', **alt_(c(tw=(70, 4))), **two_); cu('2403', 'dumbbell-standing-single-arm-curl', 'Alternating Dumbbell Curl with Arm Blaster', gear=blaster, **alt_(c(*BL, tw=(4, 4))), **two_)
 cu('2401', 'dumbbell-standing-single-arm-curl', 'Dumbbell Curl with Arm Blaster', keys=c(*BL, tw=(4, 4)), gear=blaster, **two_)
 cu('2321', 'dumbbell-standing-single-arm-curl', 'Dumbbell Standing Inner Biceps Curl', keys=OPEN(), **two_)
-cu('0023', 'dumbbell-standing-single-arm-curl', 'Barbell One-Arm Curl', keys=[R1(k) for k in c(tw=(4, 4))], base={**SW, 'uR': HIPS['u'], 'elR': HIPS['el'], 'ebR': 121, 'twR': 40}, prop='bar-side', held='L')
+cu('0023', 'dumbbell-standing-single-arm-curl', 'Barbell One-Arm Curl', keys=[R1(k) for k in c((.04, -1, .06), (.04, -1, .12), *IN2, tw=(2, 2))], base={**SW, 'uR': HIPS['u'], 'elR': HIPS['el'], 'ebR': 121, 'twR': 40}, prop='bar-light', held='L')
 cu('0425', 'reverse-grip-barbell-curl', 'Dumbbell Standing One-Arm Reverse Curl', 'fa bi.7', one_(c(tw=(174, 174), eb=(9, 122))), base=one_arm, **DB1)
 from sets.i_raise import steer
-ex('Weight Plate Curl', BI, [dict(h=(.0, -.58, .16)), dict(h=(.0, -.38, .44)), dict(h=(.0, -.06, .30)), dict(h=(.0, -.38, .44))], 3.4, [0, .26, .5, .76], {**SW, 'th': (0, .85, .6), 'el': (.25, -1, -.6)}, gear=steer, arm='ik', rig='grip', flow=True); ALL[-1]['spec']['keys'][0]['th'] = (0, 1, .3); ALL[-1]['spec']['keys'][2]['th'] = (0, .2, 1); tag('0853', J, 'kettlebell-goblet-curl')
+ex('Weight Plate Curl', BI, [dict(h=(.0, -.58, .16)), dict(h=(.0, -.38, .47)), dict(h=(.0, -.04, .36)), dict(h=(.0, -.38, .47))], 3.4, [0, .26, .5, .76], {**SW, 'th': (0, .85, .6), 'el': (.25, -1, -.6)}, gear=steer, arm='ik', rig='grip', flow=True); ALL[-1]['spec']['keys'][0]['th'] = (0, 1, .3); ALL[-1]['spec']['keys'][2]['th'] = (0, 1, .25); tag('0853', J, 'kettlebell-goblet-curl')
 cu('0968', 'band-curl', 'Band Alternating Biceps Curl', prop=None, gear=under, **alt_(c(tw=(30, 4)))); cu('3123', 'band-curl', 'Resistance Band Seated Biceps Curl', keys=c((.16, -1, .06), (.14, -1, .14), tw=(30, 4)), base={**SITTING, 'lean': 0}, prop=None, root='fix', gear=seat_band)
 # --- sitting
 cu('1659', 'dumbbell-hammer-curl', 'Dumbbell Hammer Curl on Exercise Ball', HM, SEAT_H, **BS, **two_); cu('1669', 'dumbbell-standing-single-arm-hammer-curl', 'Dumbbell One-Arm Seated Hammer Curl', HM, one_(SEAT_H), base={**SITP, **KNEE}, root='fix', gear=PB, **DB1)
@@ -93,7 +93,7 @@ cu('0374', 'spider-curl', 'Dumbbell Prone Incline Curl', keys=PKEY((2, 2), OUT_)
 cu('0454', 'spider-curl', 'EZ Bar Spider Curl', keys=PKEY((14, 14)), base=PRONEI, prop='ez', **PW)
 def stand_pad(sides=.50, names=('upperL', 'fore0L')):
     def f(g):
-        u = unit(g.at('elbowL') - g.at('shoulderL')); n = unit(np.cross(u, X)); n = n if n[1] > 0 else -n; n = unit(n * V(0, 1, 1)); m = (g.at('elbowL') * .62 + g.at('shoulderL') * .38) * V(0, 1, 1); k = g.pad(names, n, (sides, .36, .08), centre=m); b = k - n * .09
+        u = unit(g.at('elbowL') - g.at('shoulderL')); n = unit(np.cross(u, X)); n = n if n[1] > 0 else -n; n = unit(n * V(0, 1, 1)); m = (g.at('elbowL') + u * .05) * V(0, 1, 1); k = g.pad(names, n, (sides, .28, .07), centre=m); b = k - n * .09
         g.beam([0, .03, b[2] + .10], b, .06); g.beam([0, .03, b[2] - .02], [0, .03, b[2] + .42], .06); [g.box([0, .025, z], [.5, .05, .06]) for z in (b[2] + .06, b[2] + .42)]
     return f
 SPB = {**SW, 'lean': 20, 'drop': .02, 'u': (0, -.95, .50), 'el': (0, -.5, -.9), 'nod': 8, 'fw': .10}; SPO = dict(gear=stand_pad(), camera=(1, .26, .6))
@@ -110,10 +110,14 @@ cu('0976', 'dumbbell-concentration-curl', 'Band Concentration Curl', keys=CK, ba
 cu('1631 1642', 'dumbbell-concentration-curl', 'Cable Concentration Curl', keys=CK, base=CBASE, prop=None, gear=lambda g: (bench_seat(g), (lambda p: g.cable(p, g.d_handle('L', p)))(g.tower(.95, .16, x=0, back=1))), **CMOD)
 cu('0353', 'dumbbell-concentration-curl', 'Dumbbell Concentration Curl on Exercise Ball', keys=CK, base={**CBASE, 'hip': (0, .57, -.30), 'fw': .22}, gear=ballsit, **CMOD, **DB1); cu('0403', 'dumbbell-concentration-curl', 'Dumbbell Reverse-Grip Concentration Curl', 'fa bi.8', [{**CK[0], 'twL': 160}, {**CK[1], 'twL': 172, 'ebL': 112}], base=CBASE, gear=bench_seat, **CMOD, **DB1)
 # --- preacher bench
-def pr(app, like, *a, **kw): pre(*a, **kw); return tag(app, J, like)
+def preacher(g, sides=.50):
+    """Like the one of the set, with the pad further down the arms, so that it stays clear of the chest."""
+    u = unit(g.at('elbowL') - g.at('shoulderL')); n = unit(np.cross(u, X)); n = n if n[1] > 0 else -n; n = unit(n * V(0, 1, 1)); m = (g.at('elbowL') + u * .05) * V(0, 1, 1); k = g.pad(('upperL', 'fore0L'), n, (sides, .28, .06), centre=m); t = np.cross(X, n); g.beam([0, .03, k[2]], k - n * .10, .06)
+    h = g.pad(('pelvis', 'thigh'), UP_, (.36, .34, .08), centre=g.at('hips') * V(0, 1, 1) + V(0, 0, .04)); g.beam([0, .03, h[2]], [0, h[1] - .07, h[2]], .07); g.beam([0, .03, h[2] - .15], [0, .03, k[2] + .12], .06); [g.box([0, .025, z], [.55, .05, .07]) for z in (h[2] - .15, k[2] + .12)]
+def pr(app, like, *a, **kw): pre(*a, **{'gear': preacher, **kw}); return tag(app, J, like)
 P1A = {'uL': (.02, -.80, .72), 'elL': V(*PE), 'uR': (.02, -.80, .72), 'elR': V(*PE) + V(.4, 0, 0), 'ebR': 60, 'twR': 120}
 def pr1(app, like, name, m=BI, tw=2, eb=(14, 122), keys=None, **kw):
-    pre(name, m, tw, **{'prop': 'dumbbell', 'held': 'L', **kw}); spec(keys=keys or [dict(ebL=eb[0]), dict(ebL=eb[1])]); based(u=None, el=None, tw=None, twL=tw, **P1A); return tag(app, J, like)
+    pre(name, m, tw, **{'prop': 'dumbbell', 'held': 'L', 'gear': preacher, **kw}); spec(keys=keys or [dict(ebL=eb[0]), dict(ebL=eb[1])]); based(u=None, el=None, tw=None, twL=tw, **P1A); return tag(app, J, like)
 def pgear(f, z=1.25, y=.18, x=0): return lambda g: (preacher(g), f(g, g.tower(z, y, x=x, back=1)))
 ONEH = lambda g, p: g.cable(p, g.d_handle('L', p)); PC, HP, RP = 'ez-bar-preacher-curl', 'dumbbell-hammer-preacher-curl', 'ez-bar-reverse-preacher-curl'
 pr('0070', PC, 'Barbell Preacher Curl', prop='bar-light'); pr('0195', PC, 'Cable Preacher Curl', prop=None, gear=pgear(straight)); pr('1627', PC, 'EZ Bar Close-Grip Preacher Curl', tw=14, e=(.24, 0, 0)); based(u=(-.05, -.80, .72))
@@ -142,10 +146,10 @@ pu('0231 1723', 'cable-single-arm-rope-pushdown', 'Cable One-Arm Tricep Pushdown
 def ov(app, like, *a, **kw): over(*a, **kw); return tag(app, J, like)
 FAR = dict(lean=62, drop=.07, u=(-.02, 1, .10), nod=-4); FARK = [dict(eb=108), dict(eb=8)]
 ov('1724', 'cable-rope-overhead-tricep-extension', 'Cable Rope High-Pulley Overhead Tricep Extension', BK(ROPEP, 1.98), base={**FAR, 'u': (-.08, 1, .10)}, keys=FARK, af='c'); ov('1722', 'cable-overhead-straight-bar-extensions', 'Cable High-Pulley Overhead Tricep Extension', BK(straight, 1.98), tw=172, base=FAR, keys=FARK, af='c')
-IT = dict(hip=(0, .53, -.40), lean=-42, fw=.135, fo=18, fz=.0, kn=(.35, .8, .8), nod=10, bend=-3, drop=None); BKI = lambda at, y=.25: (lambda g: (g.bench(False), at(g, g.tower(g.at('neck')[2] - .85, y))))
+IT = dict(hip=(0, .53, -.40), lean=-42, fw=.135, fo=18, fz=.0, kn=(.35, .8, .8), nod=10, bend=-3, drop=None); BKI = lambda at, y=.95: (lambda g: (g.bench(False), at(g, g.tower(g.at('neck')[2] - 1.0, y))))
 def ovi(app, like, name, gear, tw=92, prop=None, held=None, keys=None, base={}, **kw): ex(name, 'tr', keys or [dict(eb=112), dict(eb=10)], 3.2, REP, {**{k: v for k, v in IT.items() if v is not None}, 'u': (.0, .80, .62), 'el': (.12, .8, -.4), 'tw': tw, **base}, root='fix', rig='overhead', gear=gear, prop=prop, held=held, camera=(1, .26, .5), **kw); tag(app, J, like)
 ovi('1725', 'cable-rope-overhead-tricep-extension', 'Cable Rope Incline Tricep Extension', BKI(ROPEP), base=dict(u=(-.06, .80, .62))); ovi('0173', 'cable-overhead-straight-bar-extensions', 'Cable Incline Tricep Extension', BKI(straight), tw=172); ovi('1733', 'dumbbell-seated-overhead-tricep-extension', 'Dumbbell Incline Two-Arm Extension', lambda g: g.bench(False), prop='dumbbell', held='LR')
-def across_bench(g): e = (g.at('elbowL') + g.at('elbowR')) / 2; y = min(g.skin(('upperL', 'fore0L'))[:, 1]) - .002; bench_at(g, -.60, .60, y, e[2] + .02); g.mat(-1.0, .2); straight(g, g.tower(g.at('hips')[2] - .75, 1.95))
+def across_bench(g): e = (g.at('elbowL') + g.at('elbowR')) / 2; y = min(g.skin(('upperL', 'fore0L'))[:, 1]) - .002; bench_at(g, -.60, .60, y, e[2] + .02); g.mat(-1.0, .2); straight(g, g.tower(g.at('hips')[2] - .45, 2.1))
 ex('Cable Kneeling Tricep Extension', 'tr', [dict(eb=112), dict(eb=10)], 3.2, REP, {**KN, 'lean': 74, 'hf': 74, 'kb': 100, 'u': (.0, .42, 1), 'el': (.1, 1, -.35), 'tw': 172, 'nod': -4}, af='c', rig='overhead', gear=across_bench, camera=(1, .24, .5), **KNEEL); tag('0176', J, 'cable-overhead-straight-bar-extensions'); based(lean=78, hf=78)
 ov('0194', 'cable-overhead-tricep-press', 'Cable Standing Rope Overhead Tricep Extension', BK(ROPEP, .20), base=dict(u=(-.06, 1, .10), lean=2, nod=0), keys=[dict(eb=122), dict(eb=10)])
 def alt_ov(g):

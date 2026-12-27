@@ -22,7 +22,7 @@ SMR = dict(gear=smith, zpin='hands', root='high', prop='bar-heavy'); SBR = 'smit
 brow('Smith Machine Rear Delt Row', 'rd ub.9 tp.5 bi.4 lb.4', lean=62, gw=.235, top=(-.12, .175), el=(1, .02, -.8), **SMR); T('0762', 'barbell-rear-delt-row'); brow('Smith Machine Narrow Row', 'la ub.9 bi.7 rd.4 lb.4', gw=.10, top=(-.32, .165), el=(.3, -.2, -1), **SMR); T('0761', SBR)
 brow('Smith Machine Reverse-Grip Bent-Over Row', 'la ub.9 bi.8 rd.5 lb.4', gw=.145, th=UN, el=(.12, -.2, -1), top=(-.31, .170), **SMR); T('1361', SBR)
 _, y0, z0 = down(52, .64)
-ex('Smith Machine One-Arm Row', RM, [dict(hL=(.02, y0, z0), twist=3), dict(hL=(.05, -.30, .165), twist=-4)], 3.2, REP, {**BO, 'lean': 52, 'thL': OV, 'elL': (.45, -.1, -1), **RESTK}, prop=None, armL='ik', af='c', load=.35, gear=lambda g: one_smith(g), zpin='handL', root='high', rig='grip', camera=cam); T('1360', SBR)
+ex('Smith Machine One-Arm Row', RM, [dict(hL=(.02, y0, z0), twist=3), dict(hL=(.05, -.30, .165), twist=-4)], 3.2, REP, {**BO, 'lean': 52, 'thL': OV, 'elL': (.45, -.1, -1), **RESTK}, prop=None, armL='ik', af='c', load=.35, gear=lambda g: one_smith(g), zpin='gripL', root='high', rig='grip', camera=cam); T('1360', SBR)
 def one_smith(g):
     x, y, z = g.grip('L', 0); [(g.beam([s * .62, 0, z], [s * .62, 2.15, z], .05), g.box([s * .62, .03, z], [.09, .06, 1.1])) for s in (-1, 1)]; g.beam([-.64, 2.13, z], [.64, 2.13, z], .06); c = lambda i: V(0, g.grip('L', i)[1], z); g.rod(lambda i: c(i) - X * .86, lambda i: c(i) + X * .86, .0145)
     for s in (-1, 1): g.move(0, .42, .42, RUBBER, lambda i, s=s: c(i) + X * s * .70, lambda i, s=s: c(i) + X * s * .75); g.move(1, .08, .08, DARK, lambda i, s=s: c(i) + V(s * .62, .06, 0), lambda i, s=s: c(i) + V(s * .62, -.06, 0))
@@ -52,14 +52,18 @@ ex('Inverted Row with Bent Knees', IRM, [dict(bar=(-.10, .60), lean=-86, nod=6),
 def ub_bench(g): ub_rack(g); y = min(g.at('heelL')[1], g.at('heelR')[1]) if 'heelL' in g.J else g.at('ankleL')[1] - .075; bench_at(g, -.40, .40, y, g.at('ankleL')[2] - .02)
 ex('Inverted Row with Feet on a Bench', IRM.replace('co.4', 'co.6'), [dict(bar=(-.10, .60), lean=-90, hf=0, nod=6), dict(bar=(-.17, .175), lean=-88, hf=-2, nod=10)], 3.2, REP, {**IRK, 'pin': (0, 1.16, 0), 'kb': 3, 'ha': 3, 'ap': -8, 'bend': -2}, gear=lambda g: rest_bench(g), leg='fk', **IRG); T('2298', 'inverted-row')
 def rest_bench(g): ub_rack(g); q = g.skin(('foot', 'shin')); m = q[q[:, 2] > g.at('ankleL')[2] - .06]; bench_at(g, -.40, .40, m[:, 1].min() - .002, g.at('ankleL')[2] + .02)
+def shins():
+    """Kneeling: the shins stay flat on the floor whatever the trunk does."""
+    q = ALL[-1]['spec']
+    for k in q['keys']: k['kb'] = 91 - k.get('lean', q['base'].get('lean', 0))
 def ladder(g):
     y, z = g.grip('L', 0)[1:]; [g.beam([s * .46, 0, z], [s * .46, 2.35, z], .05, .09, WOOD) for s in (-1, 1)]
     for q in np.arange(y % .16 + .16, 2.34, .16): g.tube([-.46, q, z], [.46, q, z], .016, WOOD)
 def ladder_towel(g): ladder(g)
 def wall(app, name, one=False, w=.16, squat=False, th=OV, gear=ladder, m='ub la.8 rd.7 bi.6 co.3', el=(.5, -.5, -1), towel=False):
     y, z = 1.24, -.17; hold = (w, y, z)
-    K_ = [dict(lean=-27), dict(lean=-10)]; b = {'pin': (0, .075, -.12), 'hf': 0, 'kb': 6, 'ha': 3, 'ap': 0}; mode = dict(root='pin', at='feet', leg='fk')
-    if squat: hold = (w, .98, -.02); K_ = [dict(hip=(0, .40, -.52), lean=16), dict(hip=(0, .47, -.27), lean=0)]; b = dict(fw=.11, fo=14, fz=.0, kn=(.35, .3, 1)); mode = dict(root='fix')
+    K_ = [dict(lean=-27), dict(lean=-13)]; b = {'pin': (0, .075, -.205), 'hf': 0, 'kb': 6, 'ha': 3, 'ap': 0}; mode = dict(root='pin', at='feet', leg='fk')
+    if squat: hold = (w, .98, -.02); K_ = [dict(hip=(0, .40, -.62), lean=16), dict(hip=(0, .47, -.42), lean=0)]; b = dict(fw=.11, fo=14, fz=-.13, kn=(.35, .3, 1)); mode = dict(root='fix')
     if one: b.update({'hL': hold, 'thL': th, 'elL': el, **SIDE1, 'uR': (.24, -1, .10)}); a = dict(armL='ik')
     else: b.update(h=hold, th=th, el=el); a = dict(arm='ik')
     ex(name, m, K_, 3.2, REP, b, hand='w', rig='grip', gear=gear, camera=(1, .22, .5), **mode, **a); T(app, 'towel-doorframe-row')
@@ -79,7 +83,7 @@ crow('Cable Rope Crossover Seated Row', RM, (-.12, -.12, .60), (.05, -.26, .14),
 crow('Cable Rope Seated Row', RM, (-.11, -.12, .60), (.0, -.27, .17), (0, 1, 0), (.4, -.6, -1), ropeh); T('1323', SCR)
 WG = (.13, -.02, .58), (.17, -.12, .20)
 prow('Cable Decline Seated Wide-Grip Row', 'ub rd.8 la.8 bi.5 tp.5', prop=None, held=None, low=WG[0], top=WG[1], th=OV, el=(1, -.2, -.8), gear=incline_cable(lambda g, p: straight(g, p, .12), .95)); T('0159', 'wide-grip-seated-cable-row')
-FLR = dict(hip=(0, .105, 0), hf=88, kb=10, ha=6, ap=-6); FLM = dict(leg='fk', lf='w')
+FLR = dict(hip=(0, .105, 0), hf=92, kb=5, ha=6, ap=-6); FLM = dict(leg='fk', lf='w')
 def floor_cable(at, y=.45, z=1.35): return lambda g: (g.mat(-.4, 1.05), at(g, g.tower(z, y, back=1)))
 crow('Cable Floor Seated Wide-Grip Row', 'ub rd.8 la.8 bi.5 tp.5', (.13, -.10, .59), (.16, -.20, .20), OV, (1, -.3, -.8), gear=floor_cable(lambda g, p: straight(g, p, .12)), **FLM); based(**{**{k: None for k in SR}, **FLR}); T('0160', 'wide-grip-seated-cable-row')
 def band_far(y=.42, z=1.45, k='L'): return lambda g: (g.mat(-.4, 1.05), g.beam([0, 0, z + .04], [0, 1.2, z + .04], .08), g.box([0, .02, z], [.5, .04, .4]), g.stretch(V(0, y, z), lambda i: g.grip(k, i), .024), g.handle(k, .045, BAND))
@@ -120,7 +124,7 @@ def shift(name, app, m, dx, side):
     # The bar stays where it is: the body moves sideways under it.
     K_['keys'] = [dict(LOW), dict(bar=(.06, .175), lean=-10, sh=(0, -.03, -.01), nod=-8, pin=(dx, H, 0), side=side), dict(bar=(.06, .175), lean=-10, sh=(0, -.03, -.01), nod=-8, pin=(-dx, H, 0), side=-side)]; tag(app, P, WPU)
 shift('Side-to-Side Chin', '0720', 'la ub.9 bi.7 rd.5 fa.5', .10, 0); shift('Archer Pull-Up', '3293', 'la ub.9 bi.7 rd.5 fa.6 co.4', .20, 0)
-pu('0466', 'chin-ups', 'Gironda Sternum Chin-Up', 'la ub.9 bi.7 rd.6 tp.5', gw=.105, th=UN, el=(.2, -1, .3), top=dict(bar=(-.10, .165), lean=-50, bend=-16, nod=-6, hf=12), low=dict(lean=-6)); pu('2987', 'neutral-grip-pull-up', 'Weighted Close-Grip Chin-Up', 'la bi.8 ub.8 fa.6', gear=both(neutral_rack, lambda g: weight_only(g)), **{**{k: v for k, v in NEUT.items() if k != 'gear'}, 'gw': .075})
+pu('0466', 'chin-ups', 'Gironda Sternum Chin-Up', 'la ub.9 bi.7 rd.6 tp.5', gw=.105, th=UN, el=(.2, -1, .3), top=dict(bar=(.015, .225), lean=-50, bend=-12, nod=-6, hf=12), low=dict(lean=-6)); pu('2987', 'neutral-grip-pull-up', 'Weighted Close-Grip Chin-Up', 'la bi.8 ub.8 fa.6', gear=both(neutral_rack, lambda g: weight_only(g)), **{**{k: v for k, v in NEUT.items() if k != 'gear'}, 'gw': .075})
 def weight_only(g):
     r_ = g.bars; b = lambda i: g.at('hips', i) + g.M[i][0][:, :3] @ V(0, .02, .13); r = lambda s: (lambda i: g.at('hips', i) + g.M[i][0][:, :3] @ V(s * .125, .03, .135)); d = lambda i: b(i) + V(0, -.42, .11)
     for s in (-1, 1): g.move(0, .014, .014, STEEL, r(s), d)
@@ -147,8 +151,8 @@ mup('0631', 'Ring Muscle Up', rings()); mup('3286', 'Weighted Ring Muscle Up', r
 mup('0558', 'Kipping Ring Muscle Up', rings(), keys=lambda K_: [{**K_[0], 'hf': -24, 'kb': 40, 'lean': 10}, {**K_[1], 'hf': 78, 'kb': 34, 'lean': -30}, {**K_[2], 'hf': 60, 'kb': 40}, *K_[3:]])
 # --- pulldowns
 def pl(app, like, *a, **kw): pd(*a, **kw); return tag(app, P, like)
-BNP = dict(b=(.02, -.080)); pl('0205', 'lat-pulldown', 'Cable Behind-the-Neck Pulldown', 'la ub.9 rd.6 bi.5 tp.5', gw=.215, el=(1, -.7, -.05), **BNP); spec(keys=[dict(bar=(.62, .02), lean=4, sh=(0, .012, 0)), dict(bar=(.02, -.078), lean=20, sh=(0, -.022, .0), nod=18)])
-pl('1325', 'wide-grip-lat-pulldown', 'Cable Wide-Grip Behind-the-Neck Pulldown', 'la ub.9 rd.6 bi.5 tp.5', gw=.245, el=(1, -.55, -.1), more=.19); spec(keys=[dict(bar=(.60, .02), lean=4, sh=(0, .012, 0)), dict(bar=(.03, -.078), lean=20, sh=(0, -.022, .0), nod=18)])
+BNP = dict(b=(.02, -.080), gear=pd_seat(lambda g, p: straight(g, p, .12), dz=-.12)); pl('0205', 'lat-pulldown', 'Cable Behind-the-Neck Pulldown', 'la ub.9 rd.6 bi.5 tp.5', gw=.215, el=(1, -.7, -.05), **BNP); spec(keys=[dict(bar=(.62, -.03), lean=6, sh=(0, .012, 0)), dict(bar=(.035, -.095), lean=22, sh=(0, -.022, .0), nod=26)])
+pl('1325', 'wide-grip-lat-pulldown', 'Cable Wide-Grip Behind-the-Neck Pulldown', 'la ub.9 rd.6 bi.5 tp.5', gw=.245, el=(1, -.55, -.1), gear=pd_seat(lambda g, p: straight(g, p, .19), dz=-.12)); spec(keys=[dict(bar=(.60, -.03), lean=6, sh=(0, .012, 0)), dict(bar=(.04, -.095), lean=22, sh=(0, -.022, .0), nod=26)])
 def bench_pull(at, y=2.10, z=.62, x=0): return lambda g: (bench_seat(g), at(g, g.tower(z, y, x=x, back=1, height=2.3)))
 BP = {**SEATB, 'fz': .16}
 pl('0208', 'narrow-pulldown', 'Cable Reverse-Grip Seated High Row', 'la bi.8 ub.8 rd.4 fa.4', gw=.105, th=UN, el=(.12, -1, .1), gear=bench_pull(lambda g, p: straight(g, p, .22)), base=BP); spec(keys=[dict(bar=(.52, .34), lean=6), dict(bar=(-.12, .17), lean=-18)])
@@ -158,7 +162,7 @@ rp('0177', 'Cable Rope Lateral Pulldown', (-.11, .52, .34), (.0, -.08, .16), ben
 def two_top(g): bench_seat(g); [g.cable(q, g.d_handle(k, q)) for s, k in SIDES_ for q in [g.tower(.60, 2.12, x=s * .20, stack=s > 0, back=1, height=2.3)]]
 rp('0818', 'Twin-Handle Parallel-Grip Lat Pulldown', (-.02, .54, .30), (.03, -.10, .14), two_top, (0, .3, -1), (.4, -1, .0), 'la bi.7 ub.8 fa.4')
 spec_one = lambda a, b: [dict(hL=a, lean=4, twist=4), dict(hL=b, lean=-6, twist=-6)]
-ex('Cable One-Arm Kneeling High Row', 'la ub.7 bi.6 co.3', spec_one((-.08, .46, .42), (.03, -.16, .10)), 3.2, REP, {**KN, 'thL': (0, .5, -1), 'elL': (.35, -1, -.2), **SIDE1, 'uR': (.24, -1, .10)}, armL='ik', rig='grip', gear=lambda g: (g.mat(-.65, .3), dhandle(g, g.tower(.95, 2.0, x=-.12, back=1))), camera=(-1, .20, .7), **KNEEL); tag('0193', P, 'single-arm-lat-pulldown')
+ex('Cable One-Arm Kneeling High Row', 'la ub.7 bi.6 co.3', spec_one((-.08, .46, .42), (.03, -.16, .10)), 3.2, REP, {**KN, 'thL': (0, .5, -1), 'elL': (.35, -1, -.2), **SIDE1, 'uR': (.24, -1, .10)}, armL='ik', rig='grip', gear=lambda g: (g.mat(-.65, .3), dhandle(g, g.tower(.95, 2.0, x=-.12, back=1))), camera=(-1, .20, .7), **KNEEL); tag('0193', P, 'single-arm-lat-pulldown'); shins()
 ex('Alternating Lateral Pulldown', 'la ub.7 bi.6 co.3', ALTR((-.02, .54, .28), (.05, -.08, .13)), 5.0, ALT, {**BP, 'th': (0, .3, -1), 'el': (.5, -1, .0)}, arm='ik', root='fix', rig='grip', gear=two_top, camera=(1, .20, .8)); tag('0007', P, 'single-arm-lat-pulldown')
 def box_bands(y, dz, w=.05):
     def g_(g):
@@ -167,7 +171,7 @@ def box_bands(y, dz, w=.05):
     return g_
 SBP = 'band-seated-pulldown'; PDS = {**PD, 'lean': 0}
 rp('0974 3117', 'Band Close-Grip Pulldown', (-.13, .55, .22), (-.09, -.10, .17), box_bands(2.12, .32), (0, .3, -1), (.45, -1, .0), 'la bi.7 ub.8 fa.4', PDS, SBP); rp('3116 1013', 'Band Underhand Pulldown', (-.05, .55, .22), (-.02, -.12, .15), box_bands(2.12, .32, .14), UN, (.15, -1, .2), 'la bi.8 ub.7 fa.4', PDS, SBP)
-ex('Cable Rope Kneeling High Row', 'la ub.9 rd.6 bi.6 tp.4', [dict(h=(-.11, .40, .46), lean=14), dict(h=(.04, -.02, .16), lean=-6)], 3.3, REP, {**KN, 'th': (0, .5, -1), 'el': (.8, -1, -.4)}, arm='ik', rig='grip', gear=lambda g: (g.mat(-.65, .3), ptower(2.0, ropeh)(g)), camera=(1, .20, .8), **KNEEL); tag('0167', P, 'band-kneeling-pulldown')
+ex('Cable Rope Kneeling High Row', 'la ub.9 rd.6 bi.6 tp.4', [dict(h=(-.11, .40, .46), lean=14), dict(h=(.04, -.02, .16), lean=-6)], 3.3, REP, {**KN, 'th': (0, .5, -1), 'el': (.8, -1, -.4)}, arm='ik', rig='grip', gear=lambda g: (g.mat(-.65, .3), ptower(2.0, ropeh)(g)), camera=(1, .20, .8), **KNEEL); tag('0167', P, 'band-kneeling-pulldown'); shins()
 def band_high1(g): HKM(g); z = 1.25; g.beam([0, 0, z + .04], [0, 2.1, z + .04], .08); g.box([0, .02, z], [.6, .04, .4]); g.stretch(V(-.1, 1.9 * g.S, z), lambda i: g.grip('L', i), .024); g.handle('L', .045, BAND)
 ex('Band Kneeling One-Arm Pulldown', 'la ub.7 bi.6 co.3', [dict(hL=(-.06, .30, .52), twist=8), dict(hL=(.03, -.22, .06), twist=-8)], 3.2, REP, {**HK, 'lean': 30, 'nod': -10, 'thL': (0, 1, -.3), 'elL': (.35, -.8, -.7), **SIDE1, 'uR': (.10, -.8, .5), 'ebR': 40}, armL='ik', root='fix', rig='grip', gear=band_high1, camera=(-1, .20, .7)); tag('0983', P, 'band-kneeling-pulldown')
 def mp(app, like, *a, **kw): mpd(*a, **kw); return tag(app, P, like)
@@ -181,5 +185,5 @@ def one_side(g):
     f = lambda i: V(-.50, *g.grip('L', i)[1:]); f = (lambda i: V(np.sign(g.grip('L', 0)[0]) * .50, *g.grip('L', i)[1:])); a = V(np.sign(g.grip('L', 0)[0]) * .50, *ax[1:]); s = np.sign(a[0]); g.handle('L'); g.move(1, .045, .045, FRAME, lambda i: a, f); g.rod(f, lambda i: g.grip('L', i), .013); r = lambda i: a * .45 + f(i) * .55; g.move(0, .38, .38, RUBBER, lambda i: r(i) + V(s * .05, 0, 0), lambda i: r(i) + V(s * .10, 0, 0)); b = a * V(-1, 1, 1); g.beam(b, V(b[0], f(0)[1], f(0)[2]), .045)
 vary('2285', 'machine-lat-pullover', 'Lever Pullover')
 # --- straight arms
-ex('Cable Incline Pushdown', 'la tr.4 ch.3 rd.3', [dict(u=(.03, .62, .78), el=(1, -.4, 0)), dict(u=(.07, -.86, .50), el=(.5, 0, -1))], 3.2, REP, {'hip': (0, .53, -.40), 'lean': -42, 'fw': .135, 'fo': 18, 'fz': .0, 'kn': (.35, .8, .8), 'nod': 10, 'bend': -3, 'eb': 12, 'tw': 92}, root='fix', rig='grip', gear=lambda g: (g.bench(False), straight(g, g.tower(g.at('neck')[2] - .80, 2.0), .10)), camera=(1, .26, .5)); tag('0172', P, 'straight-arm-lat-pulldown')
+ex('Cable Incline Pushdown', 'la tr.4 ch.3 rd.3', [dict(u=(.03, .62, .78), el=(1, -.4, 0)), dict(u=(.07, -.80, .64), el=(.5, 0, -1))], 3.2, REP, {'hip': (0, .53, -.40), 'lean': -42, 'fw': .135, 'fo': 18, 'fz': .0, 'kn': (.35, .8, .8), 'nod': 10, 'bend': -3, 'eb': 12, 'tw': 92}, root='fix', rig='grip', gear=lambda g: (g.bench(False), straight(g, g.tower(g.at('neck')[2] - .62, 2.4), .10)), camera=(1, .26, .5)); tag('0172', P, 'straight-arm-lat-pulldown')
 ex('Cable One-Arm Straight Pulldown', 'la tr.4 rd.3 co.3', [L1(k) if 'sh' not in k else L1({q: v for q, v in k.items() if q != 'sh'}) for k in ARC], 3.2, REP, {**ST, 'lean': 16, 'drop': .04, 'ebL': 12, 'twL': 92, **SIDE1, 'uR': (.26, -1, .10)}, rig='grip', gear=ptower(2.0, dhandle, 1.05, -.12), camera=(-1, .22, .6)); tag('3563', P, 'straight-arm-lat-pulldown')
