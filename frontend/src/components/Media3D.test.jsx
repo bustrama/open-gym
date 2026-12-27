@@ -16,22 +16,29 @@ vi.mock('../store/useStore.js', () => {
   return { useStore }
 })
 vi.mock('../store/useUI.js', () => ({ useUI: { getState: () => ({ openSheet: render => mocks.sheets.push(render) }) } }))
-vi.mock('../vendor/ex3d-player/index.ts', () => ({
-  Library: class {},
-  ExercisePlayer: class {
-    constructor(canvas, options) {
-      if (mocks.fail) throw new Error('no WebGL')
-      Object.assign(this, { canvas, options, running: true, calls: [] })
-      mocks.players.push(this)
+vi.mock('../lib/ex3d-pool.js', () => {
+  const idle = []
+  const make = () => {
+    if (mocks.fail) throw new Error('no WebGL')
+    const canvas = document.createElement('canvas')
+    const slot = { canvas, lost: false, ready: null }
+    const player = {
+      running: true, calls: [], setInline(v) { this.inline = v }, resize() {},
+      async load(id, sex) { Object.assign(this, { id, sex }); return true },
+      play() { this.running = true }, pause() { this.running = false },
+      select(m) { this.calls.push(['select', m]) }, compare(m, wrong) { this.calls.push(['compare', m, wrong]) },
     }
-    async load(id, sex) { this.id = id; this.sex = sex; return true }
-    play() { this.running = true }
-    pause() { this.running = false }
-    select(m) { this.calls.push(['select', m]) }
-    compare(m, wrong) { this.calls.push(['compare', m, wrong]) }
-    dispose() { this.disposed = true }
-  },
-}))
+    canvas.addEventListener('webglcontextlost', () => { slot.lost = true; slot.onLost?.() })
+    mocks.players.push(player)
+    return Object.assign(slot, { player })
+  }
+  mocks.idle = idle
+  return {
+    library: { fetchAll: async () => {} },
+    take: async () => idle.pop() ?? make(),
+    give: slot => { slot.canvas.remove(); slot.onLost = null; if (!slot.lost) { slot.player.pause(); idle.push(slot) } },
+  }
+})
 import Media from './Media.jsx'
 
 const BENCH = { id: '0025', n: 'barbell bench press', gif: 'b.gif', img: 'b.jpg' }
@@ -40,6 +47,7 @@ const OTHER = { id: '0001', n: '3/4 sit-up', gif: 's.gif', img: 's.jpg' }
 let host, root
 beforeEach(() => {
   Object.assign(mocks, { S: { gifSize: 'full', exMedia: '3d', body: 'male' }, players: [], fail: false, sheets: [] })
+  if (mocks.idle) mocks.idle.length = 0
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -59,6 +67,21 @@ describe('Media in 3D', () => {
     expect(mocks.players).toHaveLength(1)
     expect(mocks.players[0]).toMatchObject({ id: 'barbell-bench-press', sex: 'female', running: true })
     expect(host.querySelector('img')).toBeNull()
+  })
+
+  it('shows the picture of the first frame until the body can move', async () => {
+    act(() => root.render(<Media ex={BENCH} minimizable />))
+    expect(host.querySelector('.ex3d-still').getAttribute('src')).toContain('barbell-bench-press-male-still.webp')
+    await show(<Media ex={BENCH} minimizable />)
+    expect(host.querySelector('.ex3d-still')).toBeNull()
+  })
+
+  it('goes to the next exercise with the same player', async () => {
+    await show(<Media key="a" ex={BENCH} minimizable />)
+    await show(<Media key="b" ex={{ ...BENCH, id: '0662' }} minimizable />)
+    expect(mocks.players).toHaveLength(1)
+    expect(mocks.players[0]).toMatchObject({ id: 'push-up', running: true })
+    expect(host.querySelectorAll('canvas')).toHaveLength(1)
   })
 
   it('keeps the GIF for an exercise without a clip, and for everything when the setting is GIF', async () => {
@@ -112,7 +135,8 @@ describe('Media in 3D', () => {
     expect(host.querySelector('.is3d.mini')).toBeTruthy()
     expect(mocks.players).toHaveLength(1)
     await show(null)
-    expect(mocks.players[0].disposed).toBe(true)
+    expect(mocks.players[0].running).toBe(false)
+    expect(mocks.idle).toHaveLength(1)
   })
 
   it('opens the full view, which selects muscles and compares mistakes', async () => {

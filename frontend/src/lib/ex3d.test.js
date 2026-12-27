@@ -1,14 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { clipFor, createStage, wants3d } from './ex3d.js'
-import { CLIP_OF, CLIPS } from './ex3d-data.js'
+import { clipFor, createStage, filesOf, thumbOf, wants3d } from './ex3d.js'
+import { CLIP_OF, CLIPS, SHARED } from './ex3d-data.js'
 import { CATALOGUE } from './exercises.js'
-import { readClip, Skin } from '../vendor/ex3d-player/index.ts'
+import { Skin } from '../vendor/ex3d-player/index.ts'
 import { Asset } from '../vendor/ex3d-player/asset.ts'
+import { gunzipSync, gzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
+import { pack, unpack } from './ex3d-pack.js'
 
 const DATA = new URL('../../public/ex3d/', import.meta.url)
-const bytes = path => { const b = readFileSync(new URL(path, DATA)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }
-const pair = name => new Asset(JSON.parse(readFileSync(new URL(name + '.json', DATA), 'utf8')), bytes(name + '.bin'))
+const file = path => readFileSync(new URL(path, DATA))
+const asset = path => { const b = gunzipSync(file(path + '.bin')); const { header, buffer } = unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); return new Asset(header, buffer) }
+const hash = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 8)
 
 describe('clipFor', () => {
   it('gives the clip of a mapped exercise and nothing for the rest', () => {
@@ -31,6 +35,37 @@ describe('wants3d', () => {
     expect(wants3d({ exMedia: 'gif' })).toBe(false)
     expect(wants3d({ exMedia: '3d' })).toBe(true)
     expect(wants3d({})).toBe(true)
+  })
+})
+
+describe('thumbOf', () => {
+  const src = ex => 'img/' + ex.img
+  it('shows the 3D body where there is one, on the body of the profile', () => {
+    expect(thumbOf({ id: '0025', img: 'b.jpg' }, { body: 'female' }, src)).toMatchObject({ is3d: true, src: expect.stringContaining('barbell-bench-press-female-thumb.webp?v=') })
+  })
+  it('keeps the picture for the rest and for GIF, and has none for a custom exercise', () => {
+    expect(thumbOf({ id: '0025', img: 'b.jpg' }, { exMedia: 'gif' }, src)).toEqual({ is3d: false, src: 'img/b.jpg' })
+    expect(thumbOf({ id: '0001', img: 's.jpg' }, {}, src)).toEqual({ is3d: false, src: 'img/s.jpg' })
+    expect(thumbOf({ id: 'mine', custom: true }, {}, src)).toBeNull()
+  })
+})
+
+describe('pack', () => {
+  it('gives back the layout, whole numbers exactly and fractions within the range of their column', () => {
+    const f = Float32Array.from({ length: 300 }, (_, i) => i % 3 === 0 ? Math.sin(i) : i % 3 === 1 ? 1000 + i : 5)
+    const u = Uint16Array.from({ length: 101 }, (_, i) => i * 7919 % 65536)
+    const b = Uint8Array.from([3, 1, 255])
+    const layout = { f: [0, 1200], u: [1200, 202], b: [1402, 3] }
+    const out = pack({ layout, name: 'x' }, { f: { type: 'f32', data: f, stride: 3, tries: [0, 1, 3] }, u: { type: 'u16', data: u, tries: [0, 1, 2] }, b: { type: 'u8', data: b } }, x => gzipSync(x).length)
+    const { header, buffer } = unpack(out.buffer)
+    const a = new Asset(header, buffer)
+    expect(header.name).toBe('x')
+    expect([...a.array('u', Uint16Array)]).toEqual([...u])
+    expect([...a.array('b', Uint8Array)]).toEqual([...b])
+    a.floats('f').forEach((v, i) => expect(Math.abs(v - f[i])).toBeLessThan(0.003))
+  })
+  it('refuses a damaged file', () => {
+    expect(() => unpack(new ArrayBuffer(16))).toThrow()
   })
 })
 
@@ -68,13 +103,17 @@ describe('stage', () => {
 // every mistake offered in the app is one the clip can play.
 describe.each(Object.keys(CLIPS))('clip %s', id => {
   it.each(['male', 'female'])('plays on the %s body', sex => {
-    const clip = readClip(bytes(`clips/${id}-${sex}.bin`))
+    const clip = asset(`clips/${id}-${sex}`)
     const h = clip.header
     for (const name of [h.prop, h.stationary, ...(h.pieces || []).map(p => p[0]), ...(h.rigid || [])].filter(Boolean)) {
-      expect(existsSync(new URL(`equipment/${name}.bin`, DATA)), name).toBe(true)
+      expect(CLIPS[id].gear, name).toContain(name)
     }
+    expect(h.rig).toBe(`${CLIPS[id].rig}-${sex}`)
+    for (const path of filesOf(CLIPS[id], sex)) expect(hash(file(path + '.bin')), path).toBe(SHARED[path])
+    expect(hash(file(`clips/${id}-${sex}.bin`))).toBe(CLIPS[id].v[sex === 'female' ? 1 : 0])
+    for (const kind of ['still', 'thumb']) expect(existsSync(new URL(`pics/${id}-${sex}-${kind}.webp`, DATA)), kind).toBe(true)
     expect(h.counts.length - 1).toBe(CLIPS[id].muscles.length)
-    const skin = new Skin(clip, pair(`rigs/${h.rig}`))
+    const skin = new Skin(clip, asset(`rigs/${h.rig}`))
     for (const form of ['good', ...CLIPS[id].mistakes.map(m => m[0])]) {
       if (form !== 'good') expect(skin.modes).toContain(form)
       skin.pose(Math.floor(skin.frames / 2), { [form]: 1 })

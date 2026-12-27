@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { EX3D_BASE, stage } from '../lib/ex3d.js'
+import { picOf, stage } from '../lib/ex3d.js'
 import Icon from './Icon.jsx'
 
-// The player with three.js, and the bodies and machines that clips share: fetched once, by the
-// first 3D exercise on screen. A failed download may be tried again.
+// The player with three.js, fetched by the first 3D exercise on screen (or by prepare() before
+// it). A failed download may be tried again.
 let loading = null
-const loadPlayer = () => loading ??= import('../vendor/ex3d-player/index.ts')
-  .then(m => ({ ExercisePlayer: m.ExercisePlayer, library: new m.Library(EX3D_BASE) }))
-  .catch(e => { loading = null; throw e })
+const loadPool = () => loading ??= import('../lib/ex3d-pool.js').catch(e => { loading = null; throw e })
 
 // A phone can take the graphics context away while the app is in the background. Starting again
 // is normally enough; a device that keeps losing it gets the plain animation instead.
 const MAX_LOST = 2
 
-// The canvas with one exercise. It says what went wrong through `onFail` (no WebGL, no network,
+// The canvas with one exercise, over a picture of its first frame until it can move. It says what went wrong through `onFail` (no WebGL, no network,
 // a damaged file) and leaves the fallback to its parent. `inline` is for a canvas in a page that
 // scrolls: a finger moving sideways turns the body, up and down still scrolls the page.
 export default function Ex3D({ clip, sex, running, inline, speed = 1, muscle = 0, mistake = null, wrong = true, onMuscle, onFail, label }) {
@@ -21,33 +19,36 @@ export default function Ex3D({ clip, sex, running, inline, speed = 1, muscle = 0
   const player = useRef(null)
   const [ready, setReady] = useState(false)
   const [lost, setLost] = useState(0)
+  const [noPic, setNoPic] = useState(false)
   const now = useRef({})
   now.current = { running, speed, muscle, mistake, wrong, onMuscle, onFail }
 
   useEffect(() => {
-    let dead = false
-    // Made here and not in JSX: a context belongs to its canvas for good, so every start
-    // (StrictMode, a lost context, another body) needs a new one.
-    const canvas = document.createElement('canvas')
-    canvas.setAttribute('role', 'img')
-    canvas.setAttribute('aria-label', label || '')
-    host.current.append(canvas)
-    const onLost = () => {
-      if (dead) return
-      if (lost < MAX_LOST) setLost(lost + 1)
-      else now.current.onFail?.()
-    }
-    canvas.addEventListener('webglcontextlost', onLost)
+    let dead = false, pool = null, slot = null
     setReady(false)
     ;(async () => {
       try {
-        const { ExercisePlayer, library } = await loadPlayer()
+        pool = await loadPool()
         if (dead) return
-        const p = new ExercisePlayer(canvas, { data: EX3D_BASE, library, inline, onMuscle: hit => now.current.onMuscle?.(hit) })
-        player.current = p
+        const files = pool.library.fetchAll(clip.id, sex)
+        const got = await pool.take(sex)
+        if (dead) { pool.give(got); return }
+        slot = got
+        const { canvas, player: p } = slot
+        slot.onLost = () => lost < MAX_LOST ? setLost(lost + 1) : now.current.onFail?.()
+        slot.onMuscle = hit => now.current.onMuscle?.(hit)
+        canvas.setAttribute('aria-label', label || '')
+        p.setInline(!!inline)
+        canvas.style.opacity = 0
+        host.current.append(canvas)
+        await Promise.all([files, slot.ready])
+        if (dead) return
+        p.resize()
         if (!now.current.running) p.pause()
         if (!await p.load(clip.id, sex, clip.muscles.map(m => m[1])) || dead) return
+        player.current = p
         apply(p, now.current)
+        canvas.style.opacity = 1
         setReady(true)
       } catch (e) {
         if (dead) return
@@ -57,9 +58,8 @@ export default function Ex3D({ clip, sex, running, inline, speed = 1, muscle = 0
     })()
     return () => {
       dead = true
-      player.current?.dispose()
       player.current = null
-      canvas.remove()
+      if (slot) pool.give(slot)
     }
   }, [clip.id, sex, inline, lost])
 
@@ -70,7 +70,9 @@ export default function Ex3D({ clip, sex, running, inline, speed = 1, muscle = 0
 
   return (
     <div className="ex3d" ref={host} data-nodrag>
-      {!ready && <div className="ex3d-wait"><Icon name="dumbbell" /></div>}
+      {!ready && (noPic
+        ? <div className="ex3d-wait"><Icon name="dumbbell" /></div>
+        : <img className="ex3d-still" src={picOf(clip, sex, 'still')} alt="" draggable={false} onError={() => setNoPic(true)} />)}
     </div>
   )
 }

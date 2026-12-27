@@ -2,14 +2,13 @@ import { useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
+import { bodyOf } from '../lib/ex3d.js'
 import Ex3D, { useStage } from './Ex3D.jsx'
 import Icon from './Icon.jsx'
 import { Button, Segmented } from './ui.jsx'
 
 // A drag that turned the body ends in a click as well. Only a still press is a tap.
 const TAP_SLOP = 6
-
-const bodyOf = S => S.body === 'female' ? 'female' : 'male'
 
 // The 3D version of the exercise tile (Media.jsx): same box, same tap, same size toggle.
 export default function Media3D({ ex, clip, id, compact, mini, minimizable, toggleSize, onFail }) {

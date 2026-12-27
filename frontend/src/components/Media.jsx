@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { imgSrc, gifSrc } from '../lib/exercises.js'
 import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
-import { clipFor, wants3d } from '../lib/ex3d.js'
+import { clipFor, thumbOf, wants3d } from '../lib/ex3d.js'
 import Icon from './Icon.jsx'
 import Media3D from './Media3D.jsx'
 
@@ -59,6 +59,9 @@ export default function Media({ ex, id, compact, minimizable }) {
 }
 
 export function Thumb({ ex }) {
-  if (!ex.img) return <div className="thumb thumb-x"><Icon name="dumbbell" /></div>
-  return <img className="thumb" loading="lazy" decoding="async" draggable={false} src={imgSrc(ex)} alt="" />
+  const pic = useStore(s => thumbOf(ex, s.S, imgSrc)?.src)
+  const is3d = useStore(s => !!thumbOf(ex, s.S, imgSrc)?.is3d)
+  const [broken, setBroken] = useState(null)
+  if (!pic || broken === pic) return <div className="thumb thumb-x"><Icon name="dumbbell" /></div>
+  return <img className={'thumb' + (is3d ? ' is3d' : '')} loading="lazy" decoding="async" draggable={false} src={pic} alt="" onError={() => setBroken(pic)} />
 }

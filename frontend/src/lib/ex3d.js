@@ -16,6 +16,40 @@ export function clipFor(ex) {
   return id ? { id, ...CLIPS[id] } : null
 }
 
+export const bodyOf = S => S?.body === 'female' ? 'female' : 'male'
+
+// A file of public/ex3d. The hash of its content goes along, so it can be kept for good.
+export const fileOf = (path, version) => `${EX3D_BASE}/${path}${/\.\w+$/.test(path) ? '' : '.bin'}${version ? '?v=' + version : ''}`
+
+// The body and equipment of a clip, as keys of SHARED.
+export const filesOf = (clip, sex) => [`rigs/${clip.rig}-${sex}`, ...(clip.gear || []).map(name => `equipment/${name}`)]
+
+// Pictures of the 3D body, transparent so that they fit both themes. 'still' is the exact first
+// frame of the player and stands in for it until it is ready; 'thumb' is a square one at a
+// telling moment, for the lists.
+export const picOf = (clip, sex, kind) => fileOf(`pics/${clip.id}-${sex}-${kind}.webp`, clip.pics?.[sex === 'female' ? 1 : 0])
+
+// The picture an exercise has in a list: { src, is3d }.
+export function thumbOf(ex, S, imgSrc) {
+  const clip = wants3d(S) && clipFor(ex)
+  if (clip) return { src: picOf(clip, bodyOf(S), 'thumb'), is3d: true }
+  return ex.img ? { src: imgSrc(ex), is3d: false } : null
+}
+
+// Get ready for exercises that are about to be shown, in the background and once the page has
+// settled. Not for someone who asked their browser to save data.
+let warmed = ''
+export function prepare(exs, S, most = 24) {
+  if (!wants3d(S) || typeof window === 'undefined' || typeof WebGL2RenderingContext === 'undefined') return
+  if (navigator.connection?.saveData) return
+  const ids = [...new Set(exs.map(clipFor).filter(Boolean).map(c => c.id))].slice(0, most)
+  const sex = bodyOf(S), key = sex + ids.join()
+  if (!ids.length || key === warmed) return
+  warmed = key
+  const later = window.requestIdleCallback || (f => setTimeout(f, 300))
+  later(() => { import('./ex3d-pool.js').then(m => m.warm(sex, ids)).catch(() => { warmed = '' }) })
+}
+
 // Only one demonstration moves at a time: each one bends the body on the processor, and a
 // superset shows two exercises while a sheet can lie on top of both. Everyone who wants to move
 // is in the stack and the last one does. `join` waits for its turn, `claim` takes it (a tap, or

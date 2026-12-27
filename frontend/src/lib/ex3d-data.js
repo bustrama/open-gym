@@ -12,25 +12,49 @@ export const CLIP_OF = {
 }
 
 // muscles: [name, share], in the order of the clip. mistakes: [id, region, label], in English only.
+// rig and gear: the files the clip needs, see SHARED. v and pics: hashes, male and female.
 export const CLIPS = {
   "barbell-bench-press": {
     muscles: [["Chest",1],["Front Delts",0.6],["Triceps",0.6]],
     mistakes: [["flare","elbows","Elbows flare out"],["half","chest","Only half of the way down"],["hips","hips","Hips come off the bench"]],
+    rig: "body-grip", gear: ["bar-heavy","gym-olympic-flat-bench"], v: ["8783a69e","87a2204f"], pics: ["38d4cad9","ea598c6c"],
   },
   "barbell-squat": {
     muscles: [["Quads",1],["Glutes",0.9],["Adductors",0.5],["Lower back",0.4],["Hamstrings",0.35]],
     mistakes: [["knees","knees","Knees cave in"],["lean","torso","Chest falls forward"],["half","hips","Squat is too shallow"]],
+    rig: "body-grip", gear: ["bar-heavy"], v: ["419b7f1f","55212405"], pics: ["29e857eb","d5607273"],
   },
   "lat-pulldown": {
     muscles: [["Lats",1],["Upper back",0.7],["Biceps",0.6],["Rear Delts",0.4],["Forearms",0.4],["Traps",0.3]],
     mistakes: [["swing","back","Leaning far back"],["half","elbows","Bar stops too high"],["shrug","shoulders","Shoulders creep up to the ears"]],
+    rig: "body-grip", gear: ["set-8b38d9c629a6","gym-lat-pulldown","gym-lat-pulldown-1","gym-lat-pulldown-2","set-ce6957b09d12"], v: ["537a2284","00a31506"], pics: ["5e32f219","f0701172"],
   },
   "dumbbell-lateral-raise": {
     muscles: [["Side Delts",1],["Front Delts",0.4],["Traps",0.4]],
     mistakes: [["swing","back","Body swings to help"],["high","shoulders","Arms go too high"],["bent","elbows","Elbows bend too much"]],
+    rig: "body-grip", gear: ["dumbbell"], v: ["30655f60","edf8e6a1"], pics: ["7b66756b","94ac3e1f"],
   },
   "push-up": {
     muscles: [["Chest",1],["Triceps",0.8],["Front Delts",0.7],["Core",0.4]],
     mistakes: [["sag","hips","Hips sag"],["pike","hips","Hips are too high"],["half","elbows","Only half of the way down"]],
+    rig: "body-palm-flat", gear: [], v: ["4db28d03","d2f21ef5"], pics: ["d85b1f6a","1afc9f30"],
   },
+}
+
+// Files that clips share → hash of the content.
+export const SHARED = {
+  "equipment/bar-heavy": "458963f1",
+  "equipment/dumbbell": "35bd81e0",
+  "equipment/gym-lat-pulldown-1": "fc204081",
+  "equipment/gym-lat-pulldown-2": "9eb41c8d",
+  "equipment/gym-lat-pulldown": "969fc5ef",
+  "equipment/gym-olympic-flat-bench": "5e91068c",
+  "equipment/set-8b38d9c629a6": "1c927dd2",
+  "equipment/set-ce6957b09d12": "99084243",
+  "rigs/body-grip-female": "4c7e8839",
+  "rigs/body-grip-male": "74d0e5f8",
+  "rigs/body-palm-flat-female": "50137a0e",
+  "rigs/body-palm-flat-male": "b4f4821e",
+  "skins/female.jpg": "47bb71e0",
+  "skins/male.jpg": "fe519248"
 }

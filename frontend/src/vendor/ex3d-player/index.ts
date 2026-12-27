@@ -1,6 +1,7 @@
 // From github.com/cihataykas/talktofit-3d-exercises, web/src/player (MIT, see LICENSE).
-// openGym changes three things, each marked "openGym": the options `library` and `inline`,
-// and the release of the WebGL context in dispose().
+// Changes are marked "openGym": a library handed in from outside, setInline() for a canvas in a
+// page that scrolls, and one player that goes from exercise to exercise without compiling its
+// shaders again (warm(), and materials that stay when the exercise goes).
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Library, type Asset, type Framing, type Header, type Sex } from './asset'
@@ -24,8 +25,6 @@ export interface PlayerOptions {
   data: string
   /** openGym: share one library, so that the next player finds the body it already fetched. */
   library?: Library
-  /** openGym: the canvas sits in a page that scrolls. A finger moving sideways turns the body, up and down scrolls. */
-  inline?: boolean
   /** Colour of the working muscles. */
   accent?: THREE.ColorRepresentation
   background?: THREE.ColorRepresentation | null
@@ -73,6 +72,8 @@ export class ExercisePlayer {
   }
   private readonly accent = new THREE.Color()
   private readonly skins = new Map<Sex, Promise<THREE.Texture>>()
+  /** openGym: materials by colour, and the skin's by picture, kept for the next exercise. */
+  private readonly materials = new Map<string, THREE.Material>()
   private loaded: Loaded | null = null
   private request: AbortController | null = null
   private raf = 0
@@ -106,10 +107,6 @@ export class ExercisePlayer {
     this.controls = new OrbitControls(this.camera, canvas)
     this.controls.enablePan = false
     this.controls.autoRotateSpeed = 1
-    if (options.inline) {
-      this.controls.enableZoom = false
-      canvas.style.touchAction = 'pan-y'
-    }
     this.controls.addEventListener('start', () => {
       this.move = null
       this.controls.autoRotate = false
@@ -169,23 +166,23 @@ export class ExercisePlayer {
     figure.frustumCulled = false
     group.add(figure)
 
-    if (fixed) group.add(equipment(fixed))
+    if (fixed) group.add(equipment(fixed, this.solid))
     const props: Loaded['props'] = []
     if (moving) {
-      const mesh = equipment(moving)
+      const mesh = equipment(moving, this.solid)
       const joints = skin.propJoints.length ? skin.propJoints : [null]
       joints.forEach((joint, i) => props.push([joint, i ? mesh.clone() : mesh]))
       group.add(...props.map(([, object]) => object))
     }
     const parts: THREE.Mesh[] = []
     for (const part of clip.header.parts ?? []) {
-      const mesh = primitive(part)
+      const mesh = primitive(part, this.solid)
       group.add(mesh)
       if (part.length === 4) parts.push(mesh)
       else stretch(mesh, part, 4)
     }
     machine.forEach((asset, i) => {
-      const mesh = equipment(asset)
+      const mesh = equipment(asset, this.solid)
       if (i < pieces.length) place(mesh, pieces[i].slice(1) as number[], 0)
       group.add(mesh)
     })
@@ -210,6 +207,43 @@ export class ExercisePlayer {
     this.wake()
     return true
   }
+
+  /** openGym: in a page that scrolls, a finger moving sideways turns the body, up and down scrolls. */
+  setInline(inline: boolean) {
+    this.controls.enableZoom = !inline
+    this.canvas.style.touchAction = inline ? 'pan-y' : 'none'
+  }
+
+  /** openGym: compile the shaders and hand the skin to the graphics card before the first exercise. */
+  async warm(sex: Sex) {
+    const texture = await this.texture(sex)
+    const flat = new Float32Array(9)
+    const geometry = new THREE.BufferGeometry()
+    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['paint', 1]] as const) {
+      geometry.setAttribute(name, new THREE.BufferAttribute(flat.slice(0, 3 * size), size))
+    }
+    const plain = new THREE.BufferGeometry()
+    for (const name of ['position', 'normal']) plain.setAttribute(name, new THREE.BufferAttribute(flat, 3))
+    const group = new THREE.Group()
+    group.add(
+      new THREE.Mesh(geometry, this.skinMaterial(texture)),
+      new THREE.Mesh(plain, this.solid(0, 0.6, THREE.DoubleSide)),
+      new THREE.Mesh(plain, this.solid(0, 0.72, THREE.FrontSide)),
+    )
+    this.renderer.initTexture(texture)
+    await this.renderer.compileAsync(group, this.camera, this.scene)
+    geometry.dispose()
+    plain.dispose()
+  }
+
+  private keep<T extends THREE.Material>(key: string, make: () => T) {
+    let material = this.materials.get(key) as T | undefined
+    if (!material) this.materials.set(key, (material = make()))
+    return material
+  }
+
+  private solid = (color: number, roughness: number, side: THREE.Side) =>
+    this.keep(`${color}/${roughness}/${side}`, () => new THREE.MeshStandardMaterial({ color, roughness, side }))
 
   play() {
     this.running = true
@@ -273,6 +307,7 @@ export class ExercisePlayer {
     this.size.disconnect()
     this.controls.dispose()
     this.clear()
+    for (const material of this.materials.values()) material.dispose()
     for (const skin of this.skins.values()) void skin.then((t) => t.dispose())
     this.renderer.dispose()
     // openGym: browsers keep only a few contexts alive, and a workout opens one per exercise.
@@ -281,11 +316,13 @@ export class ExercisePlayer {
 
   private clear() {
     if (!this.loaded) return
+    const kept = new Set(this.materials.values())
     this.scene.remove(this.loaded.group)
     this.loaded.group.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
       object.geometry.dispose()
       for (const material of [object.material].flat() as THREE.Material[]) {
+        if (kept.has(material)) continue
         if (material instanceof THREE.MeshBasicMaterial) material.map?.dispose()
         material.dispose()
       }
@@ -311,6 +348,10 @@ export class ExercisePlayer {
   }
 
   private skinMaterial(map: THREE.Texture) {
+    return this.keep(map.uuid, () => this.makeSkinMaterial(map))
+  }
+
+  private makeSkinMaterial(map: THREE.Texture) {
     const material = new THREE.MeshStandardMaterial({ map, color: 0xcad5e1, roughness: 0.6, side: THREE.DoubleSide })
     material.onBeforeCompile = (shader) => {
       for (const [name, uniform] of Object.entries(this.paint)) shader.uniforms['paint_' + name] = uniform
@@ -449,7 +490,7 @@ export class ExercisePlayer {
     this.move = { from: { target: this.controls.target.clone(), from: from.normalize(), distance }, to, time: 0 }
   }
 
-  private resize() {
+  resize() {
     const { clientWidth, clientHeight } = this.canvas
     if (!clientWidth || !clientHeight) return
     this.renderer.setSize(clientWidth, clientHeight, false)
@@ -496,7 +537,9 @@ export class ExercisePlayer {
   }
 }
 
-function equipment(asset: Asset<Header>) {
+type Solid = (color: number, roughness: number, side: THREE.Side) => THREE.Material
+
+function equipment(asset: Asset<Header>, solid: Solid) {
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(asset.floats('positions'), 3))
   geometry.setAttribute('normal', new THREE.BufferAttribute(asset.floats('normals'), 3))
@@ -505,17 +548,17 @@ function equipment(asset: Asset<Header>) {
   const materials = asset.header.colors.map((color, i) => {
     geometry.addGroup(start, asset.header.counts[i], i)
     start += asset.header.counts[i]
-    return new THREE.MeshStandardMaterial({ color, roughness: 0.6, side: THREE.DoubleSide })
+    return solid(color, 0.6, THREE.DoubleSide)
   })
   return new THREE.Mesh(geometry, materials)
 }
 
 /** Benches, bands and machines are made of cylinders, boxes and balls. */
-function primitive([shape, width, depth, color]: number[]) {
+function primitive([shape, width, depth, color]: number[], solid: Solid) {
   const geometry =
     shape === 0 ? new THREE.CylinderGeometry(0.5, 0.5, 1, 24) : shape === 1 ? new THREE.BoxGeometry() : new THREE.SphereGeometry(0.5, 24, 16)
   const roughness = STEEL.includes(color) ? 0.35 : 0.72
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness }))
+  const mesh = new THREE.Mesh(geometry, solid(color, roughness, THREE.FrontSide))
   mesh.scale.set(width, 1, depth)
   return mesh
 }

@@ -713,13 +713,15 @@ body.chips-dragging *{cursor:inherit}
 /* 3D demonstration (Media3D.jsx): the body has its own colours, so the tile takes the theme's
    lighter fill instead of the white the GIFs are drawn on: dark plates and cables still show on it.
    Heights are those of the picture. */
-.exmedia.is3d{background:var(--surface-3)}
+.exmedia.is3d,.thumb.is3d{background:var(--surface-3)}
 .ex3d{position:relative;height:320px}
 .ex3d canvas{display:block;width:100%;height:100%;cursor:grab;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ex3d canvas:active{cursor:grabbing}
 .exmedia.compact .ex3d{height:120px}
 .exmedia.mini .ex3d{height:84px}
 .exmedia.big .ex3d{height:min(46vh,420px)}
+.ex3d canvas,.exmedia .ex3d-still{position:absolute;inset:0;width:100%;height:100%}
+.exmedia .ex3d-still{object-fit:contain;pointer-events:none}
 .ex3d-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--label-3);font-size:34px;pointer-events:none}
 .ex3d-open{
   position:absolute;top:9px;right:9px;width:34px;height:34px;border-radius:50%;

@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { exOr } from '../lib/exercises.js'
+import { prepare } from '../lib/ex3d.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
@@ -23,6 +25,9 @@ export default function Home() {
   // first, kept for the one-routine glyph. The derived session name joins them (§9).
   const todayRoutines = effectiveRoutines(S, todayISO())
   const routine = todayRoutines[0] || null
+  // The 3D demonstrations of today's session, ready by the time Start is tapped.
+  const todayEx = todayRoutines.flatMap(r => r.ex.map(e => e.id)).join()
+  useEffect(() => { if (todayEx) prepare(todayEx.split(',').map(exOr), S) }, [todayEx, S.body, S.exMedia])
   const todayName = todayRoutines.map(r => r.name).join(' + ')
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   // On a rest day, saying when you train next beats leaving the row as a full stop.
