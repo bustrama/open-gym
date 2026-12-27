@@ -14,7 +14,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { DAYN } from '../lib/format.js'
-import { EXDB } from '../lib/exercises.js'
+import { CATALOGUE } from '../lib/exercises.js'
 import { emptyCoach, coachAvailable, hasConsent, CONSENT_VERSION, CATEGORY_TEXT, appendChat } from '../lib/coach.js'
 import { requestPlan, disclosure } from '../lib/coach-api.js'
 import { DEMO } from '../lib/demo.js'
@@ -40,7 +40,7 @@ const EXPERIENCE = [
 // on screen has exercises behind it.
 const EQUIPMENT = (() => {
   const count = {}
-  EXDB.forEach(e => { if (e.eq) count[e.eq] = (count[e.eq] || 0) + 1 })
+  CATALOGUE.forEach(e => { if (e.eq) count[e.eq] = (count[e.eq] || 0) + 1 })
   return Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 14)
 })()
 

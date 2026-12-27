@@ -1,4 +1,5 @@
 """openGym: movements that the library has nothing close to. Part two: curls with more to them, calves, shoulders, forearms, hips."""
+from sets.h_press import PB as PB_
 from sets.u_new1 import *
 from lib import BRIDGE, SITTING
 from sets.b_lunge import stepup, M as LUNGEM
@@ -22,7 +23,7 @@ ne('1769', MC, 'elbow-side-plank', 'Side-Lying Biceps Curl with the Own Leg', 'b
 ne('1770', JA, 'dumbbell-concentration-curl', 'Leg Concentration Curl', 'bi fa.4', [dict(hfL=97, kbL=97, hL=(.145, .475, .13)), dict(hfL=119, kbL=105, hL=(.145, .63, .08))], 3.4, REP, {**LEANB, 'haL': 9, 'apL': 14, 'thL': (-1, 0, 0), 'elL': (1, -.4, -.5), 'uR': (.30, -1, .30), 'elR': (1, 0, -.4), 'ebR': 40, 'twR': 120}, root='fix', legL='fk', lf='w', armL='ik', hand='w', soft=True, rig='grip', gear=bench_seat, camera=(-.6, .22, 1))
 PRESSED = dict(u=(.12, 1, .02), el=(1, -.2, .3), eb=10, tw=2); CPT = [(0, 0), (.04, 0), (.24, 1), (.29, 1), (.50, 2), (.55, 2), (.74, 1), (.78, 1), (.97, 0), (1, 0)]
 RKP = dict(u=(.20, -.90, .30), el=(.5, -1, -.2), eb=138, tw=4)
-ne('3547', JA, 'dumbbell-seated-single-arm-curl' if any(e['id'] == 'dumbbell-seated-single-arm-curl' for e in ALL) else 'dumbbell-standing-single-arm-curl', 'Dumbbell Seated Curl to Shoulder Press', 'bi fd.9 tr.6 sd.6 fa.4', [c((.14, -1, -.02), (.14, -1, .1))[0], RKP, PRESSED], 4.8, CPT, dict(hip=(0, .55, -.25), lean=-5, fw=.12, fo=14, fz=.12, kn=(.3, .4, 1)), prop='dumbbell', held='LR', root='fix', rig='grip', gear=lambda g: g.bench(False), camera=(.8, .2, 1))
+ne('3547', JA, 'dumbbell-seated-single-arm-curl' if any(e['id'] == 'dumbbell-seated-single-arm-curl' for e in ALL) else 'dumbbell-standing-single-arm-curl', 'Dumbbell Seated Curl to Shoulder Press', 'bi fd.9 tr.6 sd.6 fa.4', [c((.14, -1, -.02), (.14, -1, .1))[0], RKP, PRESSED], 4.8, CPT, dict(hip=(0, .55, -.25), lean=-5, fw=.12, fo=14, fz=.12, kn=(.3, .4, 1)), prop='dumbbell', held='LR', root='fix', rig='grip', gear=PB_, camera=(.8, .2, 1))
 RKH = dict(u=(.16, -.90, .30), el=(.5, -1, -.4), eb=138, tw=88); PRH = dict(u=(.10, 1, .02), el=(1, -.2, .3), eb=9, tw=88)
 def sideof(k, s): return {n + s: v for n, v in k.items()}
 rest_ = dict(sideof(K_[0], 'L'), **sideof(K_[0], 'R')); twl = 88
@@ -32,13 +33,13 @@ ne('5201', JA, 'dumbbell-standing-single-arm-curl', 'Dumbbell Waiter Curl', 'bi 
 # --- calves
 KC = lambda x, z, d: dict(hip=(x, 0, z), drop=d, knL=(-x * 6 + .05, 0, 1), knR=(x * 6 + .05, 0, 1))
 ne('0257', QM, 'bodyweight-squat', 'Knee Circles', 'q.6 ca.5 g.3 h.3', [KC(.0, -.05, .10), KC(.075, -.03, .085), KC(.0, .03, .05), KC(-.075, -.03, .085)], 3.2, [0, .25, .5, .75], {'fw': .045, 'fo': 4, 'lean': 10, **HIPS}, flow=True, root='high', rig='palm', camera=(.4, .18, 1))
-WALLH = lambda z, y=1.36: dict(h=(.17, y, z), th=(0, 1, 0), el=(.6, -.8, -.4)); WLL = dict(root='fix', arm='ik', hand='w', soft=True, rig='palm', camera=(1, .18, .5))
+WALLH = lambda z, y=1.36: dict(h=(.17, y, z), th=(0, 1, 0), el=(.6, -.8, -.4)); WLL = dict(root='fix', arm='ik', hand='w', soft=True, rig='palm', camera=(1, .18, -.55))
 def wall_h(g): wall_at(g, max(float(g.grip(k, 0)[2]) for k in 'LR') + .045)
 ne('1377', QM, 'knee-to-wall-ankle-dorsiflexion-test', 'Calf Stretch with Hands Against a Wall', 'ca h.3', [dict(hip=(0, .925, .10), lean=8), dict(hip=(0, .900, .205), lean=15)], 6.0, SLOW_ if 'SLOW_' in globals() else (.10, .35, .75, .95), {**WALLH(.62), 'fw': .06, 'fo': 2, 'fz': 0, 'kn': (.05, 0, 1), 'fzR': .07}, gear=wall_h, **WLL)
 SLOW = (.08, .36, .74, .96)
 ne('1397', QM, 'knee-to-wall-ankle-dorsiflexion-test', 'Standing Calf Stretch in a Step Stance', 'ca h.3', [dict(hip=(0, .905, .05), lean=6), dict(hip=(0, .855, .17), lean=14)], 6.0, SLOW, {**WALLH(.62), 'fw': .06, 'fo': 2, 'fzR': .26, 'fzL': -.26, 'kn': (.05, 0, 1)}, gear=wall_h, **WLL)
 def wall_toe(g): wall_at(g, float(g.skin(('footR',))[:, 2].max()) - .004)
-ne('1407', QM, 'knee-to-wall-ankle-dorsiflexion-test', 'Calf Stretch with the Toes Up the Wall', 'ca h.3', [dict(hip=(0, .895, -.10), lean=2, h=(.15, 1.28, .50)), dict(hip=(0, .885, .04), lean=5, h=(.15, 1.28, .50))], 6.0, SLOW, {'th': (0, 1, 0), 'el': (.6, -.8, -.4), 'fw': .06, 'fo': 2, 'fzR': .34, 'fpR': -38, 'fyR': .012, 'fzL': -.30, 'fpL': 14, 'kn': (.05, 0, 1)}, gear=wall_toe, **WLL)
+ne('1407', QM, 'knee-to-wall-ankle-dorsiflexion-test', 'Calf Stretch with the Toes Up the Wall', 'ca h.3', [dict(hip=(0, .895, -.10), lean=2, h=(.15, 1.28, .455)), dict(hip=(0, .885, .04), lean=5, h=(.15, 1.28, .455))], 6.0, SLOW, {'th': (0, 1, 0), 'el': (.6, -.8, -.4), 'fw': .06, 'fo': 2, 'fzR': .34, 'fpR': -38, 'fyR': .012, 'fzL': -.30, 'fpL': 14, 'kn': (.05, 0, 1)}, gear=wall_toe, **WLL)
 def foot_strap(ks='LR', hands='LR'):
     def f(g):
         for k, h in zip(ks if len(ks) == 2 else ks * 2, hands): g.stretch(lambda i, k=k: g.sole(k, i, .012, .06), lambda i, h=h: g.grip(h, i), .028, STRAP); g.handle(h, .04, STRAP)
@@ -56,7 +57,7 @@ def pullfoot(app, name, m, ar): ne(app, QM, 'seated-ankle-circles', name, m, [di
 pullfoot('1388', 'Peroneal Stretch with a Strap', 'ca ti.4', 24); pullfoot('1389', 'Posterior Tibialis Stretch with a Strap', 'ca ti.5', -24)
 ne('1390', QM, 'seated-ankle-circles', 'Seated Calf Stretch', 'ca h.7 lb.3', [dict(lean=4, hL=(.26, .10, -.16), hR=(.02, .34, .34)), dict(lean=36, bend=26, nod=6, hL=(.13, .27, .84), hR=(-.04, .27, .80))], 6.0, SLOW, {'hip': (0, .105, 0), 'hfL': 91, 'kbL': 4, 'haL': 8, 'apL': -12, **CRS, 'kbR': 126, 'th': (0, 0, 1), 'el': (.8, -.2, -.6)}, arm='ik', hand='w', soft=True, rig='palm', gear=matp(-.5, 1.1), **SITF)
 def bench_toe(g): s = g.skin(('footL',)); y = s[:, 1].min(); z = float(g.at('ankleL')[2]); bench_at(g, z - .16, z + 1.0, y, 0, along='z')
-ne('1398', QM, 'seated-ankle-circles', 'Standing Calf Stretch with the Heel on a Bench', 'ca h.8 lb.3', [dict(lean=62, bend=16, h=(.02, .60, .60)), dict(lean=72, bend=26, h=(.02, .66, .66))], 6.0, SLOW, dict(hip=(0, .905, -.10), fwL=.04, fwR=.09, fo=3, fzL=.62, fyL=.45, fpL=-24, fzR=-.04, kn=(.05, .3, 1), th=(-1, 0, 0), el=(.8, -.4, -.4), nod=8), root='fix', arm='ik', hand='w', soft=True, rig='palm', gear=bench_toe, camera=(1, .2, .5))
+ne('1398', QM, 'seated-ankle-circles', 'Standing Calf Stretch with the Heel on a Bench', 'ca h.8 lb.3', [dict(lean=62, bend=16, h=(.02, .62, .66)), dict(lean=72, bend=26, h=(.02, .68, .74))], 6.0, SLOW, dict(hip=(0, .905, -.10), fwL=.04, fwR=.09, fo=3, fzL=.74, fyL=.45, fpL=-24, fzR=-.04, kn=(.05, .3, 1), th=(-1, 0, 0), el=(.8, -.4, -.4), nod=8), root='fix', arm='ik', hand='w', soft=True, rig='palm', gear=bench_toe, camera=(-1, .2, .5))
 # --- jumps
 JP = dict(flow=True, root='fix', rig='palm', fast=True); JB = dict(fw=.07, fo=6, kn=(.12, 0, 1), el=(.2, -.2, -1), eb=14, tw=88)
 def mk_(*ks): return [k for k in ks] + [mirror(k) for k in ks]
@@ -89,8 +90,8 @@ KNB = dict(hip=(0, .515, -.02), lean=2, fw=.075, fz=-.47, fp=74, fo=0, kn=(.05, 
 ne('3641', NP, 'weighted-lunge-with-swing', 'Weighted Kneeling Step with Swing', 'g q.8 fd.8 sd.5 co.6 hf.4 h.4', [dict(h=(-.13, -.50, .24), th=(.1, 1, .15)), up1('R'), up1('L')], 5.6, ALT, {**KNB, 'el': (.6, -.6, -.3)}, root='fix', prop='goblet-dumbbell', arm='ik', rig='grip', lift=.05, gear=HKM, camera=(1, .2, .6))
 # --- forearms
 BKW = dict(u=(.10, -1, -.27), el=(.5, 0, -1), eb=6, tw=176); BKK_ = [dict(wr=-24), dict(wr=50)]; WCL = 'barbell-wrist-curl'
-def bw(app, name, prop, gear, **kw): return ne(app, JA, WCL, name, 'fa', BKK_, 2.8, REP, {**SW, 'fw': .085, 'lean': 1, **BKW}, prop=prop, gear=gear, rig='grip', camera=(-1, .2, -.5), **kw)
-bw('0104', 'Barbell Standing Wrist Curl Behind the Back', 'bar-light', None); bw('0771', 'Smith Machine Standing Wrist Curl Behind the Back', 'bar-heavy', smith)
+def bw(app, name, prop, gear, **kw): return ne(app, JA, WCL, name, 'fa', BKK_, 2.8, REP, {**SW, 'fw': .085, 'lean': 1, **BKW}, prop=prop, gear=gear, **{'rig': 'grip', 'camera': (-1, .2, -.5), **kw})
+bw('0104', 'Barbell Standing Wrist Curl Behind the Back', 'bar-light', None); bw('0771', 'Smith Machine Standing Wrist Curl Behind the Back', 'bar-heavy', smith, camera=(-.35, .14, -1))
 bw('0224', 'Cable Standing Wrist Curl Behind the Back', None, lambda g: (lambda p: (g.bar(), g.cable(p, lambda i: g.mid(i))))(g.tower(-.95, .20, turn=0) if False else g.tower(-.95, .20)))
 def sidebench(g): g.flat_bench(1.35, 0, ('pelvis', 'chest'), .30)
 def side_b2(g):
@@ -114,8 +115,8 @@ ne('0459', 'e_glutes', 'supermans' if any(e['id'] == 'supermans' for e in ALL) e
 PT_, PB_l = (0, .556, -.132), (0, .263, -.098)
 KPU = dict(root='pin', at='shoulders', leg='fk', arm='mix', palm=True, rig='palm-flat', af='c'); KPB = dict(hf=0, kb=3, ha=2, nod=-6, el=(.7, .1, -.75), th=(0, .2, 1), hw=(.20, 0, 0), fl=1)
 LOWP_ = dict(pin=PB_l, lean=90 - a2, ap=a2 - 24); TOPP_ = dict(pin=PT_, lean=90 - a_, ap=a_ - 24)
-ne('0642', GP_, 'push-up', 'Outside Leg Kick Push-Up', 'ch tr.8 fd.7 g.6 ob.7 co.7 h.3', [LOWP_, TOPP_, dict(TOPP_, pin=(-.02, .66, -.10), pturn=46, lean=74, hfR=52, kbR=6, haR=74, haL=2, hfL=-2, flR=0, hR=(-.10, -.16, .24), elR=(1, -.6, -.2), look=-10)], 4.4, [(0, 0), (.05, 0), (.30, 1), (.50, 2), (.58, 2), (.76, 1), (.95, 0), (1, 0)], KPB, camera=(.9, .22, .8), **KPU)
-ne('0661', GP_, 'push-up', 'Inside Leg Kick Push-Up', 'ch tr.8 fd.7 g.5 ob.7 co.7 hf.6', [TOPP_, dict(pin=(0, .33, -.09), lean=84, ap=20, pturn=-10, hfR=-24, kbR=26, haR=-24, hfL=0)], 3.6, REP, KPB, camera=(.9, .22, .8), **KPU)
+ne('0642', GP_, 'push-up', 'Outside Leg Kick Push-Up', 'ch tr.8 fd.7 g.6 ob.7 co.7 h.3', [LOWP_, TOPP_, dict(TOPP_, pturn=22, hfR=30, kbR=100, haR=30), dict(TOPP_, pin=(-.02, .62, -.10), pturn=56, lean=74, hfR=98, kbR=104, haR=22, haL=2, hfL=-2, flR=0, hR=(-.10, -.16, .24), elR=(1, -.6, -.2), look=-10)], 4.4, [(0, 0), (.05, 0), (.26, 1), (.38, 2), (.50, 3), (.58, 3), (.70, 2), (.80, 1), (.95, 0), (1, 0)], KPB, camera=(.9, .22, .8), **KPU)
+ne('0661', GP_, 'push-up', 'Inside Leg Kick Push-Up', 'ch tr.8 fd.7 g.5 ob.7 co.7 hf.6', [TOPP_, dict(pin=(0, .33, -.09), lean=84, ap=20, pturn=-10, hfR=-14, kbR=20, haR=-22, hfL=0)], 3.6, REP, KPB, camera=(.9, .22, .8), **KPU)
 ne('0760', 'c_legs', 'horizontal-leg-press' if any(e['id'] == 'horizontal-leg-press' for e in ALL) else 'reverse-crunch', 'Smith Machine Leg Press', 'q g.8 h.4 ca.3', [dict(hf=184, kb=10), dict(hf=226, kb=92)], 3.4, LOWER, {**SDA, 'ha': 6, 'ap': 0, 'nod': 6, 'lean': -91, 'pin': (0, .042, -.55)}, gear=toe_bar, **RV)
 def two_benches(g):
     for k, s in (('L', -1), ('R', 1)): q = g.skin(('foot' + k,)); bench_at(g, -.62, .62, q[:, 1].min(), q[:, 0].mean(), .28, along='z')
@@ -129,6 +130,6 @@ ne('0984', QM, 'seated-hip-rotation-range-test', 'Band Lying Hip Internal Rotati
 def box_seat(g): c_ = g.at('hips'); y = g.skin(('pelvis', 'thigh'))[:, 1].min() + .008; g.box([0, y / 2, c_[2] - .10], [.56, y, .52], WOOD, .012)
 ne('0996', QM, 'seated-hip-rotation-range-test', 'Band Seated Hip Internal Rotation', 'ab g.7', [dict(hrR=-14), dict(hrR=32)], 3.2, REP, {'hip': (0, .60, -.20), 'hf': 90, 'kb': 90, 'ha': 5, 'lean': 0, 'u': (.16, -1, .30), 'el': (.5, -.1, -1), 'eb': 48, 'tw': 170}, root='fix', leg='fk', lf='w', rig='palm', gear=both(box_seat, ankleband('R', -1.2, .22, .22)), camera=(.4, .2, 1))
 ne('1003', 'k_rows', 'seated-cable-row' if any(e['id'] == 'seated-cable-row' for e in ALL) else 'landmine-press', 'Band Squat Row', 'ub q.9 g.9 la.8 rd.6 bi.5 h.4', [dict(drop=.225, lean=32, h=(-.08, -.02, .58), el=(.7, -.8, -.2)), dict(drop=.006, lean=0, h=(-.03, -.30, .10), el=(.4, -.3, -1))], 3.6, REP, dict(fw=.09, fo=12, kn=(.3, 0, 1), th=(0, 1, 0)), arm='ik', root='bal', rig='grip', gear=bandto('LR', 0, 1.05, 1.55), camera=(1, .2, .6))
-def shin_ball(g): ball_low(g, ('shinL', 'shinR'), .29, press=.03)
-ne('1416', MC, 'stability-ball-knee-tuck' if any(e['id'] == 'stability-ball-knee-tuck' for e in ALL) else 'hand-plank', 'Exercise Ball One-Leg Lower Body Rotation', 'ob co.9 g.6 ch.4 fd.4 tr.3', [dict(pturn=20, twist=-20), dict(pturn=-20, twist=20)], 3.6, TWT, dict(pin=(0, .545, 0), lean=84, hfL=12, kbL=122, hfR=22, kbR=128, haL=0, haR=0, ap=50, nod=-8, hw=(.20, 0, .03), fl=1, th=(0, .2, 1), el=(.7, .1, -.75)), root='pin', at='shoulders', leg='fk', lf='w', arm='mix', palm=True, rig='palm-flat', gear=shin_ball, camera=(.9, .24, .7))
-ne('1418', QM, 'thoracic-extension-over-foam-roller', 'Lying Knee Hug', 'g lb.8', [dict(hf=196, kb=112, h=(.10, .50, .16)), dict(hf=226, kb=134, h=(.09, .47, .04), nod=22)], 6.0, SLOW, {'lean': -90, 'nod': 8, 'ha': 3, 'ap': 20, 'th': (-.6, .6, 0), 'el': (1, 0, -.3)}, root='rest', on=('pelvis', 'chest'), leg='fk', lf='w', arm='ik', hand='w', soft=True, rig='palm', gear=matf(-1.0, .7), camera=(1, .22, .5))
+def shin_ball(g): ball_low(g, ('shinL',), .27, press=.045)
+ne('1416', MC, 'stability-ball-knee-tuck' if any(e['id'] == 'stability-ball-knee-tuck' for e in ALL) else 'hand-plank', 'Exercise Ball One-Leg Lower Body Rotation', 'ob co.9 g.6 ch.4 fd.4 tr.3', [dict(pturn=20, twist=-20), dict(pturn=-20, twist=20)], 3.6, TWT, dict(pin=(0, .60, 0), lean=84, hfL=-92, kbL=6, hfR=22, kbR=128, haL=0, haR=0, ap=50, nod=-8, hw=(.20, 0, .03), fl=1, th=(0, .2, 1), el=(.7, .1, -.75)), root='pin', at='shoulders', leg='fk', lf='w', arm='mix', palm=True, rig='palm-flat', gear=shin_ball, camera=(.9, .24, .7))
+ne('1418', QM, 'thoracic-extension-over-foam-roller', 'Lying Knee Hug', 'g lb.8', [dict(hf=136, kb=107, ap=30, h=(.13, .42, .10)), dict(hf=226, kb=134, h=(.09, .47, .04), nod=22)], 6.0, SLOW, {'lean': -90, 'nod': 8, 'ha': 3, 'ap': 20, 'th': (-.6, .6, 0), 'el': (1, 0, -.3)}, root='rest', on=('pelvis', 'chest'), leg='fk', lf='w', arm='ik', hand='w', soft=True, rig='palm', gear=matf(-1.0, .7), camera=(1, .22, .5))

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { imgSrc, gifSrc } from '../lib/exercises.js'
 import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
-import { clipFor, thumbOf, wants3d } from '../lib/ex3d.js'
+import { bodyOf, clipFor, picOf, shows3d, thumbOf } from '../lib/ex3d.js'
 import Icon from './Icon.jsx'
 import Media3D from './Media3D.jsx'
 
@@ -14,7 +14,8 @@ import Media3D from './Media3D.jsx'
 // (gifSize 'off') — then nothing renders here and the exercise card closes up, exactly like
 // a custom exercise without media. Any other/legacy value behaves as 'full'.
 // An exercise with a 3D clip shows that instead (Media3D.jsx), unless Settings says GIF or the
-// clip cannot play here: then everything below is as it always was.
+// clip cannot play here: then everything below is as it always was. The exercises that came with
+// the 3D set (no `gif`) have only that.
 export default function Media({ ex, id, compact, minimizable }) {
   const [playing, setPlaying] = useState(true)
   // 'gif' → the animation failed, the still is showing; 'all' → the still failed too. Media is
@@ -25,15 +26,18 @@ export default function Media({ ex, id, compact, minimizable }) {
   const [failed, setFailed] = useState(null)
   const [no3d, setNo3d] = useState(false)
   const gifSize = useStore(s => s.S.gifSize)
-  const in3d = useStore(s => wants3d(s.S))
+  const in3d = useStore(s => shows3d(ex, s.S))
+  const sex = useStore(s => bodyOf(s.S))
   const update = useStore(s => s.update)
-  if (!ex.gif) return null
+  const clip3d = clipFor(ex)
+  if (!ex.gif && !clip3d) return null
   if (minimizable && gifSize === 'off') return null
   const mini = minimizable && gifSize === 'mini'
   const toggleSize = e => { e.stopPropagation(); update(s => { s.gifSize = mini ? 'full' : 'mini' }) }
-  const clip = in3d && !no3d && clipFor(ex)
+  const clip = in3d && !no3d && clip3d
   if (clip) return <Media3D {...{ ex, clip, id, compact, mini, minimizable, toggleSize }} onFail={() => setNo3d(true)} />
-  const showGif = playing && failed == null
+  // Without an animation of the plain set the picture of the clip is what is left, standing still.
+  const showGif = !!ex.gif && playing && failed == null
   const onError = () => setFailed(showGif ? 'gif' : 'all')
   const onTap = () => {
     if (failed) { setFailed(null); setPlaying(true); return }
@@ -43,13 +47,13 @@ export default function Media({ ex, id, compact, minimizable }) {
     <div className={'exmedia' + (compact ? ' compact' : '') + (mini ? ' mini' : '') + (failed === 'all' ? ' broken' : '')} id={id} onClick={onTap}>
       {failed === 'all'
         ? <div className="exmedia-x"><Icon name="dumbbell" /></div>
-        : <img decoding="async" draggable={false} src={showGif ? gifSrc(ex) : imgSrc(ex)} alt={exerciseNameFor(ex)} onError={onError} />}
+        : <img decoding="async" draggable={false} src={showGif ? gifSrc(ex) : ex.img ? imgSrc(ex) : picOf(clip3d, sex, 'still')} alt={exerciseNameFor(ex)} onError={onError} />}
       {minimizable && (
         <button className="giftoggle" onClick={toggleSize}>
           <Icon name={mini ? 'expand' : 'minimize'} />{mini ? t('Expand') : t('Minimize')}
         </button>
       )}
-      {!mini && !failed && (
+      {!mini && !failed && ex.gif && (
         <span className="gifhint">
           <Icon name={playing ? 'pause' : 'play'} />{playing ? t('tap to pause') : t('tap to play')}
         </span>

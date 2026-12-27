@@ -43,6 +43,7 @@ vi.mock('../lib/ex3d-pool.js', () => {
 import Media from './Media.jsx'
 
 const BENCH = { id: '0025', n: 'barbell bench press', gif: 'b.gif', img: 'b.jpg' }
+const ONLY3D = { id: 't3d-belt-squat', n: 'belt squat' }
 const OTHER = { id: 'no-clip', n: '3/4 sit-up', gif: 's.gif', img: 's.jpg' }
 
 let host, root
@@ -154,5 +155,26 @@ describe('Media in 3D', () => {
     expect(full.calls).toContainEqual(['compare', { id: 'flare', region: 'elbows' }, true])
     act(() => [...host.querySelectorAll('.seg button')].find(b => b.textContent === 'Correct').click())
     expect(full.calls.at(-1)).toEqual(['compare', { id: 'flare', region: 'elbows' }, false])
+  })
+})
+
+describe('an exercise that has nothing but its clip', () => {
+  it('shows it even when the setting says GIF', async () => {
+    mocks.S.exMedia = 'gif'
+    await show(<Media ex={ONLY3D} id="m" />)
+    expect(mocks.players).toHaveLength(1)
+    expect(host.querySelector('canvas')).toBeTruthy()
+  })
+  it('leaves its picture where the player cannot run', async () => {
+    mocks.fail = true
+    vi.spyOn(console, 'warn').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {})
+    await show(<Media ex={ONLY3D} id="m" />)
+    expect(host.querySelector('canvas')).toBeNull()
+    expect(host.querySelector('img').getAttribute('src')).toMatch(/pics\/belt-squat-male-still\.webp/)
+    expect(host.querySelector('.gifhint')).toBeNull()
+  })
+  it('has no media at all without a clip', async () => {
+    await show(<Media ex={{ id: 'c1', n: 'mine', custom: true }} id="m" />)
+    expect(host.innerHTML).toBe('')
   })
 })

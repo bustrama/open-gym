@@ -9,7 +9,7 @@
 //   node scripts/build-ex3d.mjs /path/to/talktofit-3d-exercises    (once more, for their hashes)
 //
 // Only the clips that scripts/ex3d/map.json names under
-// `ship` and `made` are taken, with the bodies, skins and equipment they need. `made` are clips
+// `ship` and `made`, and those of scripts/ex3d/extra.txt, are taken, with the bodies, skins and equipment they need. `made` are clips
 // of our own: copy scripts/ex3d/t_opengym.py into motions/sets/ of the library and run
 // `python3 motions/build.py <clip …>` there, then `python3 motions/check.py <clip …>`.
 
@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pack } from '../frontend/src/lib/ex3d-pack.js'
+import { extras, idOf } from './ex3d/extra-list.mjs'
 
 // Clip → the catalogue ids it stands for, from scripts/ex3d/map.json. Only the same movement with
 // the same equipment and grip: a wrong demonstration is worse than the plain animation.
@@ -28,6 +29,8 @@ const MAP = {
   ...Object.fromEntries(table.ship.map(clip => [clip, Object.keys(table.map).filter(id => table.map[id][0] === 'same' && table.map[id][1] === clip)])),
   ...table.made,
 }
+// And the exercises the app has only because this library has them (scripts/ex3d/extra.txt).
+for (const { clip } of extras()) MAP[clip] = [...(MAP[clip] || []), idOf(clip)]
 
 // The library's muscle names that the app already has a translated word for.
 const MUSCLE = { 'Upper Back': 'Upper back', 'Lower Back': 'Lower back' }

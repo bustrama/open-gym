@@ -12,6 +12,9 @@ export const EX3D_BASE = (ENV.VITE_EX3D_BASE || 'ex3d/').replace(/\/$/, '')
 // before the setting existed) shows 3D where there is a clip.
 export const wants3d = S => S?.exMedia !== 'gif'
 
+// What an exercise shows: some have nothing but the 3D (exercises-3d-data.js), whatever the setting.
+export const shows3d = (ex, S) => wants3d(S) || !(ex?.gif || ex?.img)
+
 // The clip of a catalogue exercise, or null. A custom exercise never has one, whatever its id.
 export function clipFor(ex) {
   const id = ex && !ex.custom && Object.hasOwn(CLIP_OF, ex.id) ? CLIP_OF[ex.id] : null
@@ -37,7 +40,7 @@ export const picOf = (clip, sex, kind) => fileOf(`pics/${clip.id}-${sex}-${kind}
 
 // The picture an exercise has in a list: { src, is3d }.
 export function thumbOf(ex, S, imgSrc) {
-  const clip = wants3d(S) && clipFor(ex)
+  const clip = shows3d(ex, S) && clipFor(ex)
   if (clip) return { src: picOf(clip, bodyOf(S), 'thumb'), is3d: true }
   return ex.img ? { src: imgSrc(ex), is3d: false } : null
 }
