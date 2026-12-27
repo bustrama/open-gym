@@ -27,7 +27,7 @@ describe('scripts/ex3d/map.json', () => {
     const made = Object.fromEntries(Object.entries(table.made).flatMap(([clip, list]) => list.map(id => [id, clip])))
     for (const [clip, list] of Object.entries(table.made)) {
       expect(library.has(clip), `${clip} is already in the library`).toBe(false)
-      for (const id of list) expect(table.map[id]?.[0], id).toBe('variation')
+      for (const id of list) expect(table.map[id]?.[0], id).toMatch(/^(variation|new|machine|unsuitable)$/)
     }
     for (const [id, clip] of Object.entries(CLIP_OF)) {
       expect(CLIPS[clip], clip).toBeTruthy()

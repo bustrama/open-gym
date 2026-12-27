@@ -16,7 +16,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CLIPS } from '../frontend/src/lib/ex3d-data.js'
+import { DETAILS } from '../frontend/src/lib/ex3d-details.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const need = createRequire(join(root, 'frontend/package.json'))
@@ -25,7 +25,7 @@ const { Window } = await import(pathToFileURL(need.resolve('happy-dom')))
 const createGL = (await import(pathToFileURL(process.env.GL_MODULE || need.resolve('gl')))).default
 const [lib, ...only] = process.argv.slice(2)
 const data = join(lib, 'data')
-const out = join(root, 'frontend/public/ex3d/pics')
+const out = join(root, 'media/ex3d/pics')
 const temp = mkdtempSync(join(tmpdir(), 'ex3d-'))
 mkdirSync(out, { recursive: true })
 
@@ -45,7 +45,7 @@ document.createElement = tag => {
   return el
 }
 
-const entry = join(root, 'frontend/src/ex3d-pics-entry.tmp.js')
+const entry = join(root, 'frontend/src/ex3d-pics-entry.${process.pid}.tmp.js')
 writeFileSync(entry, "export { ExercisePlayer } from './vendor/ex3d-player/index.ts'\nexport * as THREE from 'three'\n")
 try {
   await build({ configFile: false, root: join(root, 'frontend'), logLevel: 'error', publicDir: false, ssr: { noExternal: true }, build: { ssr: entry, outDir: temp, minify: false, rollupOptions: { output: { entryFileNames: 'player.mjs' } } } })
@@ -86,10 +86,10 @@ function draw(frame, w, h) {
   }
   return flat
 }
-const save = (file, rgba, w, h, filter, q) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${w}x${h}`, '-i', 'pipe:0', '-vf', filter, '-c:v', 'libwebp', '-quality', String(q), '-frames:v', '1', join(out, file)], { input: rgba })
+const save = (file, rgba, w, h, filter, q) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${w}x${h}`, '-i', 'pipe:0', '-vf', filter, '-c:v', 'libwebp', '-quality', String(q), '-compression_level', '6', '-frames:v', '1', join(out, file)], { input: rgba })
 
 let made = 0
-for (const [id, clip] of Object.entries(CLIPS)) for (const sex of ['male', 'female']) {
+for (const [id, clip] of Object.entries(DETAILS)) for (const sex of ['male', 'female']) {
   if (only.length ? !only.includes(id) : ['still', 'thumb'].every(k => existsSync(join(out, `${id}-${sex}-${k}.webp`)))) continue
   await player.load(id, sex, clip.muscles.map(m => m[1]))
   const { header } = player.loaded.skin.clip
@@ -98,7 +98,7 @@ for (const [id, clip] of Object.entries(CLIPS)) for (const sex of ['male', 'fema
   const aspect = header.camera.width / header.camera.height
   const even = n => Math.min(SIZE, 2 * Math.round(n / 2))
   const [w, h] = aspect > 1 ? [SIZE, even(SIZE / aspect)] : [even(SIZE * aspect), SIZE]
-  save(`${id}-${sex}-still.webp`, draw(0, w, h), w, h, aspect > 1.4 ? 'scale=720:-2:flags=lanczos' : 'scale=-2:540:flags=lanczos', 78)
+  save(`${id}-${sex}-still.webp`, draw(0, w, h), w, h, aspect > 1.4 ? 'scale=600:-2:flags=lanczos' : 'scale=-2:450:flags=lanczos', 65)
   // Where the body is furthest from how it starts.
   const { skin } = player.loaded
   skin.pose(0)
@@ -115,7 +115,7 @@ for (const [id, clip] of Object.entries(CLIPS)) for (const sex of ['male', 'fema
   for (let i = 0; i < SIZE * SIZE; i++) if (rgba[4 * i + 3] > 40) { const x = i % SIZE, y = i / SIZE | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
   const side = Math.min(SIZE, Math.round(Math.max(x1 - x0, y1 - y0) * 1.08))
   const at = (lo, hi) => Math.max(0, Math.min(SIZE - side, Math.round((lo + hi - side) / 2)))
-  save(`${id}-${sex}-thumb.webp`, rgba, SIZE, SIZE, `crop=${side}:${side}:${at(x0, x1)}:${at(y0, y1)},scale=160:160:flags=lanczos`, 80)
+  save(`${id}-${sex}-thumb.webp`, rgba, SIZE, SIZE, `crop=${side}:${side}:${at(x0, x1)}:${at(y0, y1)},scale=160:160:flags=lanczos`, 72)
   made++
 }
 rmSync(temp, { recursive: true, force: true })

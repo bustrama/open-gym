@@ -35,6 +35,7 @@ vi.mock('../lib/ex3d-pool.js', () => {
   mocks.idle = idle
   return {
     library: { fetchAll: async () => {} },
+    sharesOf: () => [],
     take: async () => idle.pop() ?? make(),
     give: slot => { slot.canvas.remove(); slot.onLost = null; if (!slot.lost) { slot.player.pause(); idle.push(slot) } },
   }
@@ -42,7 +43,7 @@ vi.mock('../lib/ex3d-pool.js', () => {
 import Media from './Media.jsx'
 
 const BENCH = { id: '0025', n: 'barbell bench press', gif: 'b.gif', img: 'b.jpg' }
-const OTHER = { id: '0001', n: '3/4 sit-up', gif: 's.gif', img: 's.jpg' }
+const OTHER = { id: 'no-clip', n: '3/4 sit-up', gif: 's.gif', img: 's.jpg' }
 
 let host, root
 beforeEach(() => {
@@ -146,6 +147,7 @@ describe('Media in 3D', () => {
     const [page, full] = mocks.players
     expect([page.running, full.running]).toEqual([false, true])
     const chip = label => [...host.querySelectorAll('.chip')].find(b => b.textContent === label)
+    await vi.waitFor(() => expect(chip('Triceps')).toBeTruthy(), 5000)
     act(() => chip('Triceps').click())
     expect(full.calls.at(-1)).toEqual(['select', 3])
     act(() => chip('Elbows flare out').click())

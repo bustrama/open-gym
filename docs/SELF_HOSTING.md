@@ -16,6 +16,8 @@ docker compose up -d
 ```
 
 - First start downloads the exercise images/GIFs (~140 MB) once into `media/img` and `media/gif`.
+  The 3D exercises (~155 MB) go into `media/ex3d`; an update that has a newer version of them
+  brings that folder up to date on the next `docker compose up`.
 - Open **http://localhost:8080** and create a profile with a passkey.
 - Rather build from source than pull prebuilt images? Skip `docker compose pull` and run
   `docker compose up -d --build` instead — no Node needed locally either way.

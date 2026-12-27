@@ -4,11 +4,12 @@
 //
 // This file is loaded on demand, together with the player and three.js (see components/Ex3D.jsx).
 import { ExercisePlayer } from '../vendor/ex3d-player/index.ts'
-import { CLIPS } from './ex3d-data.js'
+import { DETAILS } from './ex3d-details.js'
 import { createLibrary } from './ex3d-library.js'
 
 const MAX_IDLE = 2
-export const library = createLibrary(CLIPS)
+export const library = createLibrary()
+export const sharesOf = id => DETAILS[id].muscles.map(m => m[1])
 const idle = []
 let warming = null
 

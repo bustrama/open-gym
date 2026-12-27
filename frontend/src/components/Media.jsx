@@ -59,9 +59,11 @@ export default function Media({ ex, id, compact, minimizable }) {
 }
 
 export function Thumb({ ex }) {
-  const pic = useStore(s => thumbOf(ex, s.S, imgSrc)?.src)
-  const is3d = useStore(s => !!thumbOf(ex, s.S, imgSrc)?.is3d)
-  const [broken, setBroken] = useState(null)
-  if (!pic || broken === pic) return <div className="thumb thumb-x"><Icon name="dumbbell" /></div>
-  return <img className={'thumb' + (is3d ? ' is3d' : '')} loading="lazy" decoding="async" draggable={false} src={pic} alt="" onError={() => setBroken(pic)} />
+  const [broken, setBroken] = useState([])
+  // Without the 3D picture (not downloaded yet, or no network) the plain one is still right.
+  const first = useStore(s => thumbOf(ex, s.S, imgSrc)?.src)
+  const pic = broken.includes(first) && ex.img ? imgSrc(ex) : first
+  const is3d = useStore(s => !!thumbOf(ex, s.S, imgSrc)?.is3d) && pic === first
+  if (!pic || broken.includes(pic)) return <div className="thumb thumb-x"><Icon name="dumbbell" /></div>
+  return <img className={'thumb' + (is3d ? ' is3d' : '')} loading="lazy" decoding="async" draggable={false} src={pic} alt="" onError={() => setBroken([...broken, pic])} />
 }

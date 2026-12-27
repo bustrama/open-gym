@@ -9,7 +9,7 @@ openGym ships in two flavors from the same codebase:
 | Data | synced to your server, readable on desktop | stays on the device (file in the app's private storage) |
 | Reminders | Web Push from your server | native local notifications, no server involved |
 | Exercise media | served by your server (`img/`, `gif/`) | loaded from the jsDelivr CDN |
-| 3D exercises | part of the web build (`ex3d/`) | part of the app, so they also play offline |
+| 3D exercises | `media/ex3d` on the server, from the branch `ex3d-data` | from GitHub, kept on the phone once shown |
 
 The mobile flavor never talks to a backend by default: no sign-in screen, no sync, no
 telemetry. State is mirrored from `localStorage` into `opengym-state.json` in the app's

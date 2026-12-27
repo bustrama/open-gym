@@ -42,7 +42,7 @@ LABEL maintainer="Duarte Santos https://gitlab.com/DuarteSantos8" \
 
 COPY web/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
-# exercise media (img/gif) is mounted at runtime from the media volume
+# exercise media (img/gif/ex3d) is mounted at runtime from the media volume
 
 # Set Default ENVs for nginx
 ENV NGINX_PORT=80

@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
-import { bodyOf } from '../lib/ex3d.js'
+import { bodyOf, loadDetails } from '../lib/ex3d.js'
 import Ex3D, { useStage } from './Ex3D.jsx'
 import Icon from './Icon.jsx'
 import { Button, Segmented } from './ui.jsx'
@@ -53,6 +53,8 @@ function Ex3DSheet({ ex, clip, close }) {
   const [mistake, setMistake] = useState(null)
   const [wrong, setWrong] = useState(true)
   const { running } = useStage(box, playing, true)
+  const [{ muscles, mistakes }, setDetail] = useState({ muscles: [], mistakes: [] })
+  useEffect(() => { loadDetails().then(m => setDetail(m.DETAILS[clip.id]), () => {}) }, [clip.id])
   const pickMuscle = i => { setMistake(null); setMuscle(muscle === i ? 0 : i) }
   const pickMistake = m => { setMuscle(0); setWrong(true); setMistake(mistake === m ? null : m) }
   return <>
@@ -68,7 +70,7 @@ function Ex3DSheet({ ex, clip, close }) {
     </div>
     <div className="small dim" style={{ marginBottom: 4 }}>{t('Drag to turn. Tap a muscle to show only that one.')}</div>
     <div className="chips">
-      {clip.muscles.map(([name], i) => (
+      {muscles.map(([name], i) => (
         <button key={name} className={'chip' + (muscle === i + 1 ? ' on' : '')} aria-pressed={muscle === i + 1} onClick={() => pickMuscle(i + 1)}>{t(name)}</button>
       ))}
     </div>
@@ -78,7 +80,7 @@ function Ex3DSheet({ ex, clip, close }) {
         options={[{ value: true, label: t('Wrong') }, { value: false, label: t('Correct') }]} />}
     </div>
     <div className="chips ex3d-mistakes">
-      {clip.mistakes.map(m => (
+      {mistakes.map(m => (
         <button key={m[0]} className={'chip' + (mistake === m ? ' on' : '')} aria-pressed={mistake === m} onClick={() => pickMistake(m)}>{m[2]}</button>
       ))}
     </div>

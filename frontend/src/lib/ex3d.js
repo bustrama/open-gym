@@ -4,6 +4,8 @@
 import { CLIP_OF, CLIPS } from './ex3d-data.js'
 
 const ENV = import.meta.env || {}
+// Next to the app, like img/ and gif/ (see docker-compose.yml). A build without a server of its
+// own takes the files from the data branch (vite.config.js).
 export const EX3D_BASE = (ENV.VITE_EX3D_BASE || 'ex3d/').replace(/\/$/, '')
 
 // The setting: 'gif' keeps the plain animation everywhere, any other value (also a profile from
@@ -13,21 +15,25 @@ export const wants3d = S => S?.exMedia !== 'gif'
 // The clip of a catalogue exercise, or null. A custom exercise never has one, whatever its id.
 export function clipFor(ex) {
   const id = ex && !ex.custom && Object.hasOwn(CLIP_OF, ex.id) ? CLIP_OF[ex.id] : null
-  return id ? { id, ...CLIPS[id] } : null
+  return id ? { id, v: CLIPS[id] } : null
 }
 
 export const bodyOf = S => S?.body === 'female' ? 'female' : 'male'
 
-// A file of public/ex3d. The hash of its content goes along, so it can be kept for good.
+// A file of the data branch. The hash of its content goes along, so it can be kept for good.
 export const fileOf = (path, version) => `${EX3D_BASE}/${path}${/\.\w+$/.test(path) ? '' : '.bin'}${version ? '?v=' + version : ''}`
 
+// What a player needs to know about a clip (ex3d-details.js) is not part of the app's first load.
+let details = null
+export const loadDetails = () => details ??= import('./ex3d-details.js').catch(e => { details = null; throw e })
+
 // The body and equipment of a clip, as keys of SHARED.
-export const filesOf = (clip, sex) => [`rigs/${clip.rig}-${sex}`, ...(clip.gear || []).map(name => `equipment/${name}`)]
+export const filesOf = (detail, sex) => [`rigs/${detail.rig}-${sex}`, ...(detail.gear || []).map(name => `equipment/${name}`)]
 
 // Pictures of the 3D body, transparent so that they fit both themes. 'still' is the exact first
 // frame of the player and stands in for it until it is ready; 'thumb' is a square one at a
 // telling moment, for the lists.
-export const picOf = (clip, sex, kind) => fileOf(`pics/${clip.id}-${sex}-${kind}.webp`, clip.pics?.[sex === 'female' ? 1 : 0])
+export const picOf = (clip, sex, kind) => fileOf(`pics/${clip.id}-${sex}-${kind}.webp`, clip.v)
 
 // The picture an exercise has in a list: { src, is3d }.
 export function thumbOf(ex, S, imgSrc) {

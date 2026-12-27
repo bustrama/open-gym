@@ -45,7 +45,7 @@ export default function Ex3D({ clip, sex, running, inline, speed = 1, muscle = 0
         if (dead) return
         p.resize()
         if (!now.current.running) p.pause()
-        if (!await p.load(clip.id, sex, clip.muscles.map(m => m[1])) || dead) return
+        if (!await p.load(clip.id, sex, pool.sharesOf(clip.id)) || dead) return
         player.current = p
         apply(p, now.current)
         canvas.style.opacity = 1

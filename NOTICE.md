@@ -132,7 +132,8 @@ notice on the images and animations above: it is all under the **MIT License**.
 ### Player, movements and bodies: `talktofit-3d-exercises`
 
 The web player (`frontend/src/vendor/ex3d-player/`, with small changes marked "openGym") and
-the clips, bodies, skins and hand weights in `frontend/public/ex3d/` come from
+the clips, bodies, skins and hand weights of the branch `ex3d-data` (on a server: `media/ex3d/`)
+come from
 [**talktofit-3d-exercises**](https://github.com/cihataykas/talktofit-3d-exercises) by Mustafa Cihat
 Aykaş. `scripts/build-ex3d.mjs` takes the files that are used and packs them
 smaller; `scripts/ex3d-pics.mjs` draws the still pictures from them.
@@ -163,7 +164,7 @@ SOFTWARE.
 
 ### Gym machines and benches: `gym3d`
 
-`frontend/public/ex3d/equipment/gym-*` come from [**gym3d**](https://github.com/devteamdrew/gym3d)
+`equipment/gym-*` in the branch `ex3d-data` come from [**gym3d**](https://github.com/devteamdrew/gym3d)
 by devteamdrew, through the project above.
 
 ```
