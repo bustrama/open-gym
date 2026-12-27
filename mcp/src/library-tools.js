@@ -61,7 +61,7 @@ export function libraryTools(writer) {
         const desc = description ?? (existing ? existing.desc || '' : '')
         finalName = n
         // CustomExForm save — sheets.jsx:818-846.
-        const dup = allExercises(S).find(e => e.n.toLowerCase() === n.toLowerCase() && e.id !== id)
+        const dup = existing?.n.toLowerCase() !== n.toLowerCase() && allExercises(S).find(e => e.n.toLowerCase() === n.toLowerCase() && e.id !== id)
         if (dup) throw toolError('EEXISTS', `"${dup.n}" already exists (${dup.id})`)
         const prim = bp === 'cardio' ? ['cardiovascular system'] : inMuscleOrder(primaries)
         const sm = inMuscleOrder(secondaries.filter(m => !prim.includes(m)))

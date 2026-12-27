@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+**Exercises in 3D**
+
+- 🧍 **A figure you can turn** in place of the GIF, for 1,322 of the 1,324 exercises: drag to look
+  from any side, tap to pause, muscles in colour, male or female after your profile. The two finger
+  curls keep their GIF. The movements come from
+  [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) (MIT) and from clips
+  made for this app with its tools.
+- ➕ **385 new exercises** that only the 3D set has, with muscles, equipment and steps like the rest.
+  Ids, names, history and records of the others are untouched. The steps are in English for now.
+- ⚙️ **Settings → Exercise media** switches back to GIF. New exercises have no GIF and stay in 3D.
+- 📦 The files (about 190 MB) are on the branch `ex3d-data`. `docker compose up` downloads them into
+  `media/ex3d` once per version; until they are there the app shows the GIFs.
+
 ## v1.3.8 — 2026-09-20
 
 Twenty-four reports closed: the keyboard that would not stay open on iPhone and iPad, notifications

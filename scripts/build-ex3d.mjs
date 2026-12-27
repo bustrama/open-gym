@@ -10,7 +10,7 @@
 //
 // Only the clips that scripts/ex3d/map.json names under
 // `ship` and `made`, and those of scripts/ex3d/extra.txt, are taken, with the bodies, skins and equipment they need. `made` are clips
-// of our own: copy scripts/ex3d/t_opengym.py into motions/sets/ of the library and run
+// of our own: copy scripts/ex3d/motions/ over motions/ of the library and run
 // `python3 motions/build.py <clip …>` there, then `python3 motions/check.py <clip …>`.
 
 import { execFileSync } from 'node:child_process'
