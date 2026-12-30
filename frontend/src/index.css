@@ -1553,11 +1553,12 @@ body.chips-dragging *{cursor:inherit}
 /* --- right to left -----------------------------------------------------------
    The rest of this sheet names sides by the reading direction (inline-start, inline-end), so
    only what moves or points by itself is left for here. What is read like a ruler keeps
-   running from left to right: charts, the slider, the activity grid. */
-[dir="rtl"] .flip-rtl{scale:-1 1}
-[dir="rtl"] .sw.on .knob{transform:translateX(-20px)}
-[dir="rtl"] .sw.on:active .knob{transform:translateX(-16px)}
-[dir="rtl"] .seg-sel{transform:translateX(calc(-100% * var(--i)))}
-[dir="rtl"] .item.in-ss{box-shadow:inset -3px 0 0 var(--acc)}
-[dir="rtl"] .row.ss-hist{box-shadow:inset -2px 0 0 var(--acc)}
+   running from left to right: charts, the slider, the activity grid. The admin screens are in
+   English only and keep their direction (dir="ltr" in App.jsx). */
+[dir="rtl"] .flip-rtl:not([dir="ltr"] *){scale:-1 1}
+[dir="rtl"] .sw.on .knob:not([dir="ltr"] *){transform:translateX(-20px)}
+[dir="rtl"] .sw.on:active .knob:not([dir="ltr"] *){transform:translateX(-16px)}
+[dir="rtl"] .seg-sel:not([dir="ltr"] *){transform:translateX(calc(-100% * var(--i)))}
+[dir="rtl"] .item.in-ss:not([dir="ltr"] *){box-shadow:inset -3px 0 0 var(--acc)}
+[dir="rtl"] .row.ss-hist:not([dir="ltr"] *){box-shadow:inset -2px 0 0 var(--acc)}
 .chart,.sld,.hm-wrap,svg{direction:ltr}
