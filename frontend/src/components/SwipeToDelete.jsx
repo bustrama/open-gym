@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { t } from '../lib/i18n.js'
+import { isRtl, t } from '../lib/i18n.js'
 
 // Swipe-left-to-reveal-delete, same touch/mouse-drag shape Modals.jsx already uses for
 // swipe-to-dismiss (drag ref, transform during move, snap on release) — horizontal instead
@@ -25,6 +25,8 @@ import { t } from '../lib/i18n.js'
 // The row keeps its own opaque background rather than trusting whatever sits behind it in the
 // DOM (a `.card`'s fill, usually) — without it the red button peeks out at the row's edge even
 // at rest, since a transparent row lets an absolutely-positioned sibling show straight through.
+// In a right-to-left language the button sits on the left and the row moves to the right: `delta`
+// and setX count towards the end of the line in both.
 const REVEAL = 76
 export default function SwipeToDelete({ children, onDelete, deleteLabel, className, onClick }) {
   const outerRef = useRef(null)
@@ -35,7 +37,7 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel, classNa
     const el = rowRef.current
     if (!el) return
     el.style.transition = animate ? 'transform .18s ease-out' : 'none'
-    el.style.transform = `translateX(${x}px)`
+    el.style.transform = `translateX(${isRtl() ? -x : x}px)`
   }
   const start = (x, y) => { drag.current = { startX: x, startY: y, delta: 0, open: drag.current.open, axis: null } }
   const move = (x, y, ev) => {
@@ -48,9 +50,9 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel, classNa
     }
     if (d.axis === 'y') return
     ev?.preventDefault?.()
-    d.delta = dx
+    d.delta = isRtl() ? -dx : dx
     const base = d.open ? -REVEAL : 0
-    setX(Math.max(-REVEAL - 12, Math.min(0, base + dx)), false)
+    setX(Math.max(-REVEAL - 12, Math.min(0, base + d.delta)), false)
   }
   const end = () => {
     const d = drag.current
@@ -79,7 +81,7 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel, classNa
       onMouseUp={end}
       onMouseLeave={() => { if (drag.current.startX !== null) end() }}>
       <button className="swipe-del" aria-label={deleteLabel || t('Delete')}
-        style={{ position: 'absolute', inset: '0 0 0 auto', width: REVEAL, background: 'var(--red)', color: '#fff', fontSize: 12, fontWeight: 600 }}
+        style={{ position: 'absolute', insetBlock: 0, insetInlineEnd: 0, width: REVEAL, background: 'var(--red)', color: '#fff', fontSize: 12, fontWeight: 600 }}
         onClick={() => { setX(0, true); drag.current.open = false; onDelete() }}>{t('Delete')}</button>
       <div ref={rowRef} className={className}
         onClick={e => { if (drag.current.open) { e.stopPropagation(); setX(0, true); drag.current.open = false; return } onClick && onClick(e) }}

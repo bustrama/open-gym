@@ -44,7 +44,7 @@
 .adm-step>summary .chev{color:var(--label-3);font-size:14px;transition:transform .18s ease;flex:none}
 .adm-step[open]>summary .chev{transform:rotate(90deg)}
 .adm-step-b{padding:2px 0 14px 38px}
-@media (max-width:380px){.adm-step-b{padding-left:0}}
+@media (max-width:380px){.adm-step-b{padding-inline-start:0}}
 
 /* a dim explainer that reads like a sentence, not a footnote */
 .adm-hint{font-size:13px;color:var(--label-2);line-height:1.45;margin:6px 0 10px}
@@ -100,10 +100,10 @@
 .adm-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:var(--hair) solid var(--sep);font-size:14px}
 .adm-kv:last-child{border-bottom:0}
 .adm-kv .k{color:var(--label-2);flex:none}
-.adm-kv .v{text-align:right;min-width:0;overflow-wrap:anywhere}
+.adm-kv .v{text-align:end;min-width:0;overflow-wrap:anywhere}
 /* the two daily-limit numbers: a real field, not the browser's white default box */
 .adm-kv .v input{
-  width:84px;min-height:40px;padding:6px 10px;text-align:right;font-size:16px;font-weight:600;
+  width:84px;min-height:40px;padding:6px 10px;text-align:end;font-size:16px;font-weight:600;
   border:0;border-radius:10px;background:var(--surface-2);color:var(--label);outline:none;
   -moz-appearance:textfield;appearance:textfield
 }

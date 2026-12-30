@@ -5,14 +5,14 @@
 
 import { useSyncExternalStore } from 'react'
 import {
-  LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES,
-  getLang, dateLocale, t, instrFor, exerciseNameFor, exerciseNameSearchText, getVersion,
+  LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
+  getLang, dateLocale, isRtl, t, term, signed, instrFor, exerciseNameFor, exerciseNameSearchText, getVersion,
   baseLang, derivePack, _setLangState
 } from './i18n-core.js'
 
 export {
-  LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES,
-  getLang, dateLocale, t, instrFor, exerciseNameFor, exerciseNameSearchText
+  LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
+  getLang, dateLocale, isRtl, t, term, signed, instrFor, exerciseNameFor, exerciseNameSearchText
 }
 
 // Vite code-splits locale, instruction and exercise-name packs via import.meta.glob. They are
@@ -32,15 +32,20 @@ export async function setLang(l) {
   // transforms the strings on the way through. `l` stays the selected language throughout, so
   // dateLocale() still reports de-CH and formats numbers Swiss-style.
   const base = baseLang(l)
-  let dict = {}, instr = null, exerciseNames = null
-  try { dict = base === 'en' ? {} : (await localePacks['../locales/' + base + '.js']()).default } catch (e) { dict = {} }
+  let dict = {}, terms = {}, instr = null, exerciseNames = null
+  try {
+    // `more` holds strings that only this pack has, `terms` the words for term().
+    const pack = base === 'en' ? {} : await localePacks['../locales/' + base + '.js']()
+    dict = pack.more ? { ...pack.default, ...pack.more } : pack.default || {}
+    terms = pack.terms || {}
+  } catch (e) { dict = {} }
   try { instr = base === 'en' || !INSTR_LANGS.includes(base) ? null : (await instrPacks['../instr/' + base + '.js']()).default } catch (e) { instr = null }
   try {
     exerciseNames = base === 'en' || !EXERCISE_NAME_LANGS.includes(base)
       ? null
       : (await exerciseNamePacks['../exercise-names/' + base + '.js']()).default
   } catch (e) { exerciseNames = null }
-  _setLangState(l, derivePack(l, dict), derivePack(l, instr), derivePack(l, exerciseNames))
+  _setLangState(l, derivePack(l, dict), derivePack(l, instr), derivePack(l, exerciseNames), derivePack(l, terms))
   notify()
 }
 

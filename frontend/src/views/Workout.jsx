@@ -9,7 +9,7 @@ import { usesBar, barWeightFor, plateSplit } from '../lib/bar.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, removeRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor } from '../lib/history.js'
 import { fmtNum, capWords, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
 import { beep, vibrate, unlock } from '../lib/sound.js'
-import { t, exerciseNameFor } from '../lib/i18n.js'
+import { t, term, isRtl, exerciseNameFor } from '../lib/i18n.js'
 import { api, appBase } from '../lib/api.js'
 import { insertionIndexAfterCurrentUnit, nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, untickEndsRest, warmupRestSecFor } from '../lib/supersetFlow.js'
 import Media, { Thumb } from '../components/Media.jsx'
@@ -209,11 +209,11 @@ function ExerciseBlock({ entryIdx, compact, dense, onToggle, onToggleSide, onFie
     const nextW = entry.sets.find(s => !s.done)?.w
     const refW = nextW > 0 ? nextW : Math.max(0, ...entry.sets.map(s => s.w || 0))
     const split = plateSplit(refW, bar)
-    const perSide = split != null ? t('{0} per side', fmtNum(split) + ' ' + S.unit) : null
+    const perSide = split != null ? t('{0} per side', fmtNum(split) + ' ' + term(S.unit)) : null
     // With no bar there is no bar weight worth naming — the chip is then just the plate math,
     // and it still opens the same sheet to turn it back on (issue #138).
     if (bar === 0) return perSide ? { bar, text: perSide } : null
-    return { bar, text: t('Bar {0}', fmtNum(bar) + ' ' + S.unit) + (perSide ? ' · ' + perSide : '') }
+    return { bar, text: t('Bar {0}', fmtNum(bar) + ' ' + term(S.unit)) + (perSide ? ' · ' + perSide : '') }
   })() : null
   const openMore = () => menuSheet({
     title: exerciseNameFor(ex),
@@ -473,16 +473,16 @@ function ExerciseBlock({ entryIdx, compact, dense, onToggle, onToggleSide, onFie
       {!cardio && !timed && isPerSide(cfg) && <span className="tag acc nocap"><Icon name="shuffle" />{t('Per side')}</span>}
       {(ex.tg || ex.bp) && <span className="tag">{t(MUSCLE_NAME[ex.tg] || ex.tg || ex.bp)}</span>}
       {ex.eq && <span className="tag">{t(ex.eq)}</span>}
-      {best > 0 && <span className="tag nocap">{t('Best:')} {fmtNum(best)} {S.unit}</span>}
+      {best > 0 && <span className="tag nocap">{t('Best:')} {fmtNum(best)} {term(S.unit)}</span>}
     </div>
     {/* Three notes can apply to one exercise and they are not interchangeable, so each keeps its
         own line and its own icon: the plan's instruction (cfg.note, from the routine), the
         standing fact about the movement (exNotes), and the message you pinned to yourself last
         session. Today's own note is edited through the button in the header and shown last. */}
     {cfg.note && <div className="exnote">{cfg.note}</div>}
-    {standingNote && <div className="exnote"><Icon name="info" style={{ fontSize: 13, marginRight: 5, verticalAlign: '-2px' }} />{standingNote}</div>}
+    {standingNote && <div className="exnote"><Icon name="info" style={{ fontSize: 13, marginInlineEnd: 5, verticalAlign: '-2px' }} />{standingNote}</div>}
     {pinnedNote && <div className="exnote" style={{ color: 'var(--yellow)' }}>
-      <Icon name="flag" style={{ fontSize: 13, marginRight: 5, verticalAlign: '-2px' }} />
+      <Icon name="flag" style={{ fontSize: 13, marginInlineEnd: 5, verticalAlign: '-2px' }} />
       {t('From {0}:', fmtDate(pinnedNote.d, true))} {pinnedNote.note}
     </div>}
     {entry.note && <div className="exnote">{entry.note}</div>}
@@ -539,7 +539,7 @@ function ExercisesOverview({ close, onJump, onLater }) {
           <div className="ovw-thumbs">{row.members.map((m, k) => <Thumb key={k} ex={exOr(m.id)} />)}</div>
           <div className="grow">
             <div className="tt capitalize">{row.members.map(m => exerciseNameFor(exOr(m.id))).join(' + ')}</div>
-            <div className="ss">{t('{0} sets', row.done + '/' + row.total)}{row.current && <span className="tag acc" style={{ marginLeft: 8 }}>{t('Current')}</span>}</div>
+            <div className="ss">{t('{0} sets', row.done + '/' + row.total)}{row.current && <span className="tag acc" style={{ marginInlineStart: 8 }}>{t('Current')}</span>}</div>
           </div>
           {row.status !== 'done' && canLater && <button className="chip nocap" onClick={event => { event.stopPropagation(); close(); onLater(first) }}>{t('Do later')}</button>}
         </div>
@@ -914,7 +914,7 @@ function ActiveWorkout() {
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
     if (Math.abs(dx) < SWIPE_MIN_DISTANCE || Math.abs(dx) < Math.abs(dy) * SWIPE_AXIS_RATIO) return
-    navigateUnit(dx < 0 ? 1 : -1)
+    navigateUnit((dx < 0) !== isRtl() ? 1 : -1)
   }
 
   const openProgressionSettings = idx => {

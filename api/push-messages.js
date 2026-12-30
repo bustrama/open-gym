@@ -7,6 +7,14 @@ const COPY = {
     dayRoutineSuffix: 'today',
     dayBody: "It's on your plan — let's go 💪",
   },
+  he: {
+    restTitle: 'המנוחה נגמרה 💪',
+    restBody: 'הגיע הזמן לסט הבא.',
+    testBody: 'התראת בדיקה ✅ כך ייראו ההתראות.',
+    dayFallbackTitle: 'מתוכנן אימון להיום',
+    dayRoutineSuffix: 'היום',
+    dayBody: 'זה בתוכנית שלכם, קדימה 💪',
+  },
   'pt-BR': {
     restTitle: 'Descanso terminado 💪',
     restBody: 'Hora da próxima série.',

@@ -129,6 +129,9 @@ P.weight = P.scale
 P.streak = P.flame
 P.done = P.check
 
+// Point along the reading direction, so they turn round in a right-to-left language.
+const DIRECTIONAL = new Set(['chevronLeft', 'chevronRight', 'list', 'signOut'])
+
 export const ICON_NAMES = Object.keys(P)
 
 /**
@@ -138,10 +141,11 @@ export const ICON_NAMES = Object.keys(P)
 export default function Icon({ name, size, className = '', style, ...rest }) {
   const d = P[name]
   if (!d) return null
+  const flip = DIRECTIONAL.has(name) ? 'flip-rtl ' : ''
   const s = size ? { width: size, height: size } : null
   return (
     <svg
-      className={'icn ' + className}
+      className={'icn ' + flip + className}
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"

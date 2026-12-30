@@ -4,15 +4,17 @@
 // loads, the React subscription hook) live in i18n.js and re-export from here.
 
 export const LANGS = {
-  en: 'English', de: 'Deutsch', 'de-CH': 'Deutsch (Schweiz)', es: 'Español', fr: 'Français',
+  en: 'English', he: 'עברית', de: 'Deutsch', 'de-CH': 'Deutsch (Schweiz)', es: 'Español', fr: 'Français',
   it: 'Italiano', pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', pl: 'Polski',
   tr: 'Türkçe', ru: 'Русский', zh: '中文',
   ko: '한국어', hi: 'हिन्दी', th: 'ไทย', hu: 'Magyar'
 }
-export const INSTR_LANGS = ['en', 'es', 'fr', 'it', 'tr', 'ru', 'zh', 'hi', 'pl', 'ko', 'pt-BR', 'hu']
-export const EXERCISE_NAME_LANGS = ['pt-BR', 'hu']
+export const INSTR_LANGS = ['en', 'es', 'fr', 'it', 'tr', 'ru', 'zh', 'hi', 'pl', 'ko', 'pt-BR', 'hu', 'he']
+export const EXERCISE_NAME_LANGS = ['pt-BR', 'hu', 'he']
+// Written from right to left: App.jsx sets dir on <html>, and the styles use logical sides.
+export const RTL_LANGS = ['he']
 export const DATE_LOCALES = {
-  en: 'en-GB', de: 'de-DE', 'de-CH': 'de-CH', es: 'es-ES', fr: 'fr-FR', it: 'it-IT',
+  en: 'en-GB', he: 'he-IL', de: 'de-DE', 'de-CH': 'de-CH', es: 'es-ES', fr: 'fr-FR', it: 'it-IT',
   pt: 'pt-PT', 'pt-BR': 'pt-BR',
   pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', zh: 'zh-CN', ko: 'ko-KR', hi: 'hi-IN', th: 'th-TH', hu: 'hu-HU'
 }
@@ -55,6 +57,7 @@ export function derivePack(l, pack) {
 
 let lang = 'en'                 // set only by _setLangState, called from i18n.js setLang
 let dict = {}                   // current locale pack (empty = English fallback)
+let terms = {}                  // words the code puts into strings by itself (units), see term()
 let instr = null                // { exId: [steps] } for the current language, null = English
 let exerciseNames = null        // { exId: translated name }, null = original catalogue name
 let version = 0                 // bumped on every setLang; drives the React subscription selector
@@ -62,11 +65,19 @@ let version = 0                 // bumped on every setLang; drives the React sub
 export const getLang = () => lang
 export const dateLocale = () => DATE_LOCALES[lang] || 'en-GB'
 export const getVersion = () => version
+export const isRtl = () => RTL_LANGS.includes(baseLang(lang))
+
+// A word that reaches the screen from data or code instead of through t(): a unit, the name of
+// the phone's unlock. Unchanged where the pack has no `terms`.
+export const term = s => (typeof s === 'string' && terms[s]) || s
+// A sign belongs in front of its number. In a right-to-left line it would land behind it, so
+// the text gets an invisible left-to-right mark there, and nothing anywhere else.
+export const signed = s => (isRtl() ? '\u200e' + s : s)
 
 // Translate a source string; {0},{1}… are replaced with args (also on the English fallback).
 export function t(s, ...args) {
   let v = dict[s] || s
-  for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i])
+  for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', term(args[i]))
   return v
 }
 
@@ -97,9 +108,10 @@ export const exerciseNameSearchText = ex => {
 // Called by i18n.js's setLang once the locale pack has been loaded — kept here rather than
 // exported as setLang because loading packs requires import.meta.glob, which is Vite-only.
 // `dict`, `instr` and `exerciseNames` may be null to reset to their English fallbacks.
-export function _setLangState(newLang, newDict, newInstr, newExerciseNames) {
+export function _setLangState(newLang, newDict, newInstr, newExerciseNames, newTerms) {
   lang = LANGS[newLang] ? newLang : 'en'
   dict = lang === 'en' ? {} : (newDict || {})
+  terms = lang === 'en' ? {} : (newTerms || {})
   instr = lang === 'en' || !INSTR_LANGS.includes(baseLang(lang)) ? null : (newInstr || null)
   exerciseNames = lang === 'en' || !EXERCISE_NAME_LANGS.includes(baseLang(lang))
     ? null

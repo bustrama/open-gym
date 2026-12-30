@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { uid } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
+import { isRtl, t } from '../lib/i18n.js'
 import { canRenderFmt } from '../lib/qr.js'
 import { scanCode, importCodeFromImage } from '../lib/scan.js'
 import { MOBILE } from '../lib/mobile.js'
@@ -51,7 +51,7 @@ export default function CheckIn() {
     const rail = railRef.current
     if (!rail || !cards.length) return
     const idx = Math.max(0, cards.findIndex(c => c.id === lastId))
-    rail.scrollLeft = idx * rail.clientWidth
+    rail.scrollLeft = (isRtl() ? -1 : 1) * idx * rail.clientWidth
     setActive(idx)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastId, cards.length])
@@ -61,7 +61,7 @@ export default function CheckIn() {
   const onScroll = () => {
     const rail = railRef.current
     if (!rail) return
-    const i = Math.round(rail.scrollLeft / rail.clientWidth)
+    const i = Math.round(Math.abs(rail.scrollLeft) / rail.clientWidth)
     if (i === active) return
     setActive(i)
     const card = cards[i]

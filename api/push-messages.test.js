@@ -25,3 +25,8 @@ test('keeps the existing English copy as the fallback', () => {
   assert.equal(dayReminderPush('unknown', null).title, 'Workout planned today');
   assert.equal(testPush(undefined).body, 'Test notification ✅ — this is what alerts look like.');
 });
+
+test('speaks Hebrew', () => {
+  assert.equal(restTimerPush('he').title, 'המנוחה נגמרה 💪');
+  assert.equal(dayReminderPush('he', { name: 'אימון A', emoji: '💪' }).title, '💪 אימון A היום');
+});
