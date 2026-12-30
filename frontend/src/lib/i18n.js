@@ -6,13 +6,13 @@
 import { useSyncExternalStore } from 'react'
 import {
   LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
-  getLang, dateLocale, isRtl, t, term, signed, instrFor, exerciseNameFor, exerciseNameSearchText, getVersion,
+  getLang, dateLocale, isRtl, t, term, signed, ltr, instrFor, exerciseNameFor, exerciseNameSearchText, getVersion,
   baseLang, derivePack, _setLangState
 } from './i18n-core.js'
 
 export {
   LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
-  getLang, dateLocale, isRtl, t, term, signed, instrFor, exerciseNameFor, exerciseNameSearchText
+  getLang, dateLocale, isRtl, t, term, signed, ltr, instrFor, exerciseNameFor, exerciseNameSearchText
 }
 
 // Vite code-splits locale, instruction and exercise-name packs via import.meta.glob. They are

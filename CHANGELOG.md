@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Hebrew**
+
+- 🌍 **The app in Hebrew**, from right to left (Settings → Language): the screens, the notifications,
+  and the name and steps of all 1,709 exercises. The English name stands next to the Hebrew one, and
+  the search finds both. Units, minutes and dates are in Hebrew too. Charts and the weight slider
+  still run from left to right.
+
 **Exercises in 3D**
 
 - 🧍 **A figure you can turn** in place of the GIF, for all 1,324 exercises: drag to look from any
@@ -9,7 +16,7 @@
   [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) (MIT) and from clips
   made for this app with its tools.
 - ➕ **385 new exercises** that only the 3D set has, with muscles, equipment and steps like the rest.
-  Ids, names, history and records of the others are untouched. The steps are in English for now.
+  Ids, names, history and records of the others are untouched. The steps are in English and Hebrew.
 - ⚙️ **Settings → Animation type** switches back to GIF. New exercises have no GIF and stay in 3D.
 - 📦 The files (about 185 MB) are on the branch `ex3d-data`. `docker compose up` downloads them into
   `media/ex3d` once per version; until they are there the app shows the GIFs.

@@ -10,7 +10,7 @@ import {
   instrFor, isRtl, signed, t, term
 } from './i18n-core.js'
 import { fmtDur, fmtVol } from './format.js'
-import { exLine } from './history.js'
+import { exLine, setLabel } from './history.js'
 
 const ALL = [...EXDB, ...EX3DDB]
 const HEBREW = /[\u05d0-\u05ea]/
@@ -58,7 +58,7 @@ describe('Hebrew', () => {
   test('is found by its Hebrew and by its English name, and custom names stay', () => {
     on()
     const e = EXDB.find(x => x.n === 'barbell bench press')
-    expect(exerciseNameFor(e)).toBe(`לחיצת חזה עם מוט (${e.n})`)
+    expect(exerciseNameFor(e)).toBe(`לחיצת חזה עם מוט (\u2066${e.n}\u2069)`)
     expect(exerciseNameSearchText(e)).toContain('barbell bench press')
     expect(instrFor(e)[0]).toMatch(HEBREW)
     expect(exerciseNameFor({ id: 'custom-1', n: 'My lift' })).toBe('My lift')
@@ -71,6 +71,7 @@ describe('Hebrew', () => {
     expect(RTL_LANGS).toEqual(['he'])
     expect(isRtl()).toBe(true)
     expect(signed('+5')).toBe('\u200e+5')
+    expect(setLabel('0025', { w: 60, r: 8, done: true })).toBe('\u206660×8\u2069')
     expect(term('kg')).toBe('ק"ג')
     expect(t('Weight ({0})', 'kg')).toBe('משקל (ק"ג)')
     expect(fmtVol(60, 'kg')).toBe('60 ק"ג')

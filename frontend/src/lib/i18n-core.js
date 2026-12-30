@@ -70,6 +70,9 @@ export const isRtl = () => RTL_LANGS.includes(baseLang(lang))
 // A word that reaches the screen from data or code instead of through t(): a unit, the name of
 // the phone's unlock. Unchanged where the pack has no `terms`.
 export const term = s => (typeof s === 'string' && terms[s]) || s
+// Keeps a piece that reads from left to right whole inside a right-to-left line, such as
+// "60×8 (RIR 2)" or an English name that starts with a number.
+export const ltr = s => (isRtl() ? '\u2066' + s + '\u2069' : s)
 // A sign belongs in front of its number. In a right-to-left line it would land behind it, so
 // the text gets an invisible left-to-right mark there, and nothing anywhere else.
 export const signed = s => (isRtl() ? '\u200e' + s : s)
@@ -96,7 +99,7 @@ export const exerciseNameFor = ex => {
   // (e.g. Turkish dotless i), which does not include any language shipped here today.
   return translated.toLocaleLowerCase(lang) === ex.n.toLocaleLowerCase('en')
     ? translated
-    : `${translated} (${ex.n})`
+    : `${translated} (${ltr(ex.n)})`
 }
 
 // Search both the localized and canonical English title without changing persisted data.

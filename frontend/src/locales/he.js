@@ -1356,6 +1356,8 @@ export const terms = {
   'km/h': 'קמ"ש',
   '30d': '30 יום',
   '90d': '90 יום',
+  '1M': 'חודש',
+  '3M': '3 חודשים',
   '1Y': 'שנה',
   'fingerprint or face unlock': 'טביעת אצבע או זיהוי פנים',
   'your fingerprint, face or PIN': 'טביעת אצבע, זיהוי פנים או קוד',

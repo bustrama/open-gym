@@ -15,7 +15,7 @@ const workRowsForMode = (entry = {}, mode = 'reps') => {
 // React. i18n.js is the Vite half — import.meta.glob over the locale packs, useSyncExternalStore
 // for the hook — and it re-exports this very `t` from core, so nothing changes here except what
 // gets dragged along behind it.
-import { signed, t, term } from './i18n-core.js'
+import { ltr, signed, t, term } from './i18n-core.js'
 
 // How an exercise is logged (issue #16). This used to be derived from the body part alone,
 // which meant a plank or a farmer's carry could only be timed by filing it under cardio.
@@ -118,7 +118,7 @@ export function setLabel(id, s, cfg) {
   // straight set reads as — reused for each side of a unilateral set below.
   const oneSide = side => {
     const reps = side.r || 0
-    return bw ? (side.w > 0 ? signed(`+${fmtNum(side.w)} × `) : '') + reps : `${fmtNum(side.w || 0)}×${reps}`
+    return bw ? (side.w > 0 ? `+${fmtNum(side.w)} × ` : '') + reps : `${fmtNum(side.w || 0)}×${reps}`
   }
   // A unilateral set logged per side (issue #60) reads "L 15×8 · R 15×7" — the asymmetry is the
   // whole point, so both sides are shown rather than a single combined total.
@@ -126,12 +126,12 @@ export function setLabel(id, s, cfg) {
     const partial = s.sides.L.done !== s.sides.R.done
     return ['L', 'R'].map(key => {
       const side = s.sides[key]
-      return `${t(key)} ${partial && !side.done ? '—' : oneSide(side) + effortTail(side)}`
+      return `${t(key)} ${partial && !side.done ? '—' : ltr(oneSide(side) + effortTail(side))}`
     }).join(' · ')
   }
   // Bodyweight reads as what you did — "12", or "+10 × 12" once there is a belt involved —
   // rather than "0×12", which says a set was performed with no weight and means nothing.
-  return oneSide(s) + effortTail(s)
+  return ltr(oneSide(s) + effortTail(s))
 }
 // Default config for a freshly added exercise.
 export function defaultConfig(id, mode) {
