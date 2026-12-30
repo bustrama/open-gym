@@ -52,6 +52,13 @@ const swStamp = {
 // (APP_VERSION=1.3.8-fork.4, see .github/workflows/android-apk.yml).
 const pkgVersion = process.env.APP_VERSION || JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 
+// A build that takes the pictures from a CDN (the phone app, the demo) has no server of its own
+// for the 3D exercises either: those come from the commit that scripts/ex3d/data-commit names.
+const ex3dCommit = new URL('../scripts/ex3d/data-commit', import.meta.url)
+if (process.env.VITE_IMG_BASE && !process.env.VITE_EX3D_BASE && existsSync(ex3dCommit)) {
+  process.env.VITE_EX3D_BASE = `https://raw.githubusercontent.com/bustrama/open-gym/${readFileSync(ex3dCommit, 'utf8').trim()}/`
+}
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkgVersion) },
   plugins: [react(), umami, swStamp],
@@ -64,7 +71,8 @@ export default defineConfig({
     proxy: {
       '/api': { target: backend, changeOrigin: true, headers: { Origin: apiOrigin } },
       '/img': { target: media, changeOrigin: true },
-      '/gif': { target: media, changeOrigin: true }
+      '/gif': { target: media, changeOrigin: true },
+      '/ex3d': { target: media, changeOrigin: true }
     }
   },
   build: { chunkSizeWarningLimit: 1500 }

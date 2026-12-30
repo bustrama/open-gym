@@ -18,7 +18,7 @@
 // body-weight records are interesting here. parseBodyweight() scans for those without
 // building a DOM.
 
-import { EXDB, EXIDX } from './exercises.js'
+import { CATALOGUE, EXDB, EXIDX } from './exercises.js'
 import { uid } from './format.js'
 import { isWarmupRow } from './workout-model.js'
 import { HEVY_TITLE_MAP } from './hevy-id-map.js'
@@ -139,11 +139,14 @@ let INDEX = null
 function buildIndex() {
   if (INDEX) return INDEX
   INDEX = { exact: new Map(), all: [] }
-  EXDB.forEach(e => {
+  // The exercises that came with the 3D set answer to their own name only: the nearest-name guess
+  // below was tuned on the plain set.
+  const guessable = new Set(EXDB.map(e => e.id))
+  CATALOGUE.forEach(e => {
     const w = wordsOf(e.n)
     const k = w.slice().sort().join(' ')
     if (!INDEX.exact.has(k)) INDEX.exact.set(k, e.id)
-    INDEX.all.push({ id: e.id, set: new Set(w), n: w.length })
+    if (guessable.has(e.id)) INDEX.all.push({ id: e.id, set: new Set(w), n: w.length })
   })
   return INDEX
 }

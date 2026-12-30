@@ -1,0 +1,81 @@
+"""openGym: cleans, jerks, snatches, get-ups, throws and jumps."""
+from opengym import *
+from gear import FRAME, STEEL, PAD, DARK, RUBBER, WOOD, BAND, STRAP
+from sets.a_squat import UP_, SIDES_
+from sets.i_raise import SW
+from sets.n_power import *
+from sets.n_power import IN, CAM, seq, OL, CB, FLOOR_, KNEE, HANGK, POWER, TALL, EXT, HIGH, RACKB, RE, catch, RACK, LOWR, OH, PRESSM, SPLT, CM, PCM, DIPJ, DRIVE, SCATCH, REC, JM, SM_, onearm, DS, OA, D0, D1, D2, D3, D4, D5, DR, DRS, KS, KR, BU, BK, sq, AIR, PL, LOWP, UPJ, STAND, TAKE, LAND, BM, GP, GB, gsq, gpl, glo, thrown, BH, JB, LO_, MID_, LN, SD, JM_, SIMPLE, fly, jump
+S = 'n_power'
+def T(app, like): return tag(app, S, like)
+FK = ' '
+# --- cleans
+DCB = dict(fw=.115, fo=16, kn=(.35, 0, 1), th=(0, .1, 1), el=(.7, -.2, -1)); DCM = dict(arm='ik', root='bal', prop='dumbbell', held='LR', load=.25, fast=True)
+RKD = dict(h=(.03, .02, .17), el=(.45, -1, .55), th=(0, .2, -1)); PULLD = dict(h=(.05, -.26, .22), el=(1, .6, -.3), th=(-.5, 0, .8), sh=(0, .045, 0)); DLO = dict(drop=.235, lean=48, h=(.05, -.60, .02), nod=-12)
+seq('Dumbbell Clean', CM, [(0, DLO), (.16, dict(drop=.07, lean=30, h=(.04, -.61, .06))), (.25, dict(drop=-.022, lean=-4, fp=22, **PULLD)), (.36, dict(drop=.24, lean=14, **RKD)), (.43, dict(drop=.25, lean=14, **RKD)), (.60, dict(drop=.004, **RKD)), (.72, dict(drop=.004, **RKD)), (.84, dict(drop=.03, lean=12, h=(.05, -.58, .14)))], 4.4, DCB, **DCM, quick=[(.16, .36)]); T('0295', 'power-clean-no-overhead-press')
+KL = dict(drop=.055, lean=50, h=(-.10, -.52, -.20), nod=-12)
+KO1 = {**DS, 'th': (-.8, 0, .5), 'el': (.8, -.4, -.4)}; KOA = {**OA, 'prop': 'kettlebell-rack'}
+kh, kp = dict(drop=.045, lean=36, h=(-.10, -.57, .04), nod=-8), dict(drop=-.012, lean=-2, fp=14, h=(.0, -.30, .24), el=(1, .2, -.4))
+seq('Kettlebell Hang Clean', CM, onearm([(0, kh), (.16, kh), (.30, kp), (.42, dict(drop=.06, lean=3, **KR)), (.55, dict(drop=.004, **KR)), (.72, dict(drop=.004, **KR)), (.86, dict(drop=.02, lean=12, h=(-.06, -.52, .20)))]), 3.4, KO1, **KOA, quick=[(.16, .42)]); T('0535', 'hang-power-clean')
+def sidek(k, s): return {(n + s if n in ('h', 'el', 'th', 'sh') else n): v for n, v in k.items()}
+def two(a, b): return {**sidek({k: v for k, v in a.items()}, 'L'), **sidek({k: v for k, v in b.items() if k in ('h', 'el', 'th', 'sh')}, 'R')}
+LOK = dict(h=(-.04, -.60, .08), el=(.8, -.2, -.6), th=(-.8, 0, .5)); PLK = dict(h=(.0, -.30, .24), el=(1, .2, -.4), th=(-.8, 0, .2)); RKK = dict(KR)
+def altclean(app, name, sw):
+    H = dict(drop=.045, lean=30, nod=-6); U = dict(drop=-.008, lean=0, fp=10); R_ = dict(drop=.03, lean=2); Z = dict(drop=.02, lean=10)
+    A = lambda s, p: {**p, **sidek(LOK, s)}
+    if sw: st = [(0, {**H, **two(RKK, LOK)}), (.12, {**U, **two(dict(RKK, h=(-.03, -.30, .26)), PLK)}), (.22, {**R_, **two(LOK, RKK)}), (.40, {'drop': .004, **two(LOK, RKK)}), (.5, {**H, **two(LOK, RKK)}), (.62, {**U, **two(PLK, dict(RKK, h=(-.03, -.30, .26)))}), (.72, {**R_, **two(RKK, LOK)}), (.90, {'drop': .004, **two(RKK, LOK)})]
+    else: st = [(0, {**H, **two(LOK, LOK)}), (.10, {**U, **two(PLK, LOK)}), (.19, {**R_, **two(RKK, LOK)}), (.32, {'drop': .004, **two(RKK, LOK)}), (.42, {**Z, **two(dict(LOK, h=(-.04, -.50, .20)), LOK)}), (.5, {**H, **two(LOK, LOK)}), (.60, {**U, **two(LOK, PLK)}), (.69, {**R_, **two(LOK, RKK)}), (.82, {'drop': .004, **two(LOK, RKK)}), (.92, {**Z, **two(LOK, dict(LOK, h=(-.04, -.50, .20)))})]
+    seq(name, CM, st, 4.6, dict(fw=.125, fo=16, kn=(.3, 0, 1)), arm='ik', root='bal', prop='kettlebell-rack', held='LR', load=.2, fast=True, camera=(.8, .2, 1)); T(app, 'hang-clean')
+altclean('0518', 'Kettlebell Alternating Hang Clean', False); altclean('0526', 'Kettlebell Double Alternating Hang Clean', True)
+KSB = dict(KS); KSM = dict(arm='ik', root='bal', prop='kettlebell-rack', held='LR', load=.25, fast=True)
+SWG = dict(drop=.055, lean=58, h=(-.10, -.50, -.30), nod=-14); PASS2 = dict(drop=.01, lean=8, h=(-.04, -.58, .20)); UPK = dict(h=(.0, .63, .0), el=(1, -.4, .3), th=(-.9, 0, -.45), sh=(-.004, .03, 0))
+seq('Kettlebell Two-Arm Clean', CM, [(0, SWG), (.17, PASS2), (.28, dict(drop=.0, lean=-2, h=(.0, -.28, .28), el=(.7, -.6, -.5))), (.39, dict(drop=.03, lean=0, **KR)), (.52, dict(drop=.004, **KR)), (.68, dict(drop=.004, **KR)), (.85, dict(drop=.02, lean=14, h=(-.04, -.56, .22)))], 3.2, KSB, **KSM, quick=[(.17, .39)]); T('0552', 'double-kettlebell-clean-and-press')
+seq('Kettlebell Double Snatch', 'g h.8 sd.8 tp.8 fd.6 q.6 lb.6 co.4', [(0, SWG), (.16, PASS2), (.27, dict(drop=-.010, lean=-4, fp=12, h=(.03, .02, .34), el=(1, .1, -.2), th=(-.9, 0, -.1))), (.38, dict(drop=.05, lean=2, **UPK)), (.52, dict(drop=.004, **UPK)), (.68, dict(drop=.004, **UPK)), (.80, dict(drop=.01, lean=-2, h=(.03, .0, .38), el=(.9, -.4, -.3))), (.90, dict(drop=.02, lean=14, h=(-.04, -.56, .22)))], 3.8, KSB, **KSM, quick=[(.16, .38)]); T('0529', 'double-kettlebell-clean-and-press')
+# --- jerks
+seq('Squat Jerk', JM, [(0, RACK), (.12, RACK), (.22, DIPJ), (.30, DRIVE), (.39, {**OH, 'drop': .22, 'lean': 14, 'bar': (.60, -.10)}), (.45, {**OH, 'drop': .245, 'lean': 16, 'bar': (.60, -.12)}), (.62, OH), (.73, OH), (.87, {**RACK, 'drop': .02})], 4.6, {**CB, 'fw': .11, 'fo': 20, 'gw': .20}, **{**OL, 'shy': False}, quick=[(.22, .39)]); T('0786', 'push-jerk')
+KJ = lambda k: {**k, **KR}; KUP = dict(h=(.0, .63, -.01), el=(1, -.4, .3), th=(-.9, 0, -.45), sh=(0, .03, 0))
+seq('Kettlebell One-Arm Jerk', JM, onearm([(0, dict(drop=.004, **KR)), (.14, dict(drop=.004, **KR)), (.26, dict(drop=.06, lean=2, **KR)), (.35, dict(drop=-.02, fp=20, lean=-2, h=(.01, .30, .16), el=(1, -.8, .3), th=(-.9, 0, -.45))), (.45, dict(drop=.13, lean=8, **KUP)), (.60, dict(drop=.004, **KUP)), (.72, dict(drop=.004, **KUP)), (.87, dict(drop=.02, **KR))]), 3.8, KO1, **KOA, quick=[(.26, .45)]); T('0538', 'push-jerk')
+sp_ = dict(fzR=.30, fzL=-.36, fpL=34, foR=2, foL=-2, knL=(.05, -.2, 1), drop=.12, lean=0)
+seq('Kettlebell Double Jerk', JM, [(0, dict(drop=.004, **KR)), (.10, dict(drop=.004, **KR)), (.20, dict(drop=.055, lean=1, **KR)), (.28, dict(drop=-.02, fp=22, lean=-2, h=(.01, .30, .16), el=(1, -.8, .3), th=(-.9, 0, -.45))), (.36, {**sp_, **KUP}), (.46, {**sp_, **KUP}), (.60, dict(fzR=.12, fzL=-.10, drop=.012, fpL=8, **KUP)), (.70, dict(drop=.004, **KUP)), (.78, dict(drop=.004, **KUP)), (.89, dict(drop=.02, **KR))], 4.6, {**KS, 'fw': .08, 'fo': 8}, arm='ik', root='bal', prop='kettlebell-rack', held='LR', load=.2, fast=True, quick=[(.2, .36)]); T('0527', 'split-jerk')
+# --- one arm
+BO_ = {**OA, 'prop': 'bar-side'}; BSB = {**DS, 'th': (0, 0, 1), 'fw': .14, 'fo': 24, 'kn': (.45, 0, 1)}
+b0 = dict(drop=.22, lean=58, h=(-.17, -.60, .02), nod=-12); b1 = dict(drop=.05, lean=22, h=(-.14, -.58, .12)); b2 = dict(drop=-.022, lean=-4, fp=22, h=(-.08, -.30, .22), el=(1, .6, -.1), sh=(0, .05, 0)); b3 = dict(drop=.05, lean=4, h=(-.02, .22, .20), el=(1, .1, .4)); b4 = dict(drop=.24, lean=18, h=(-.02, .62, -.10), el=(1, -.4, .3), sh=(0, .03, 0)); b5 = dict(drop=.004, lean=0, h=(.0, .63, -.02), el=(1, -.4, .3), sh=(0, .03, 0))
+seq('Barbell One-Arm Snatch', 'g q.9 sd.8 tp.8 h.7 fd.6 co.6', onearm([(0, b0), (.17, b1), (.25, b2), (.32, b3), (.41, b4), (.47, {**b4, 'drop': .25}), (.63, b5), (.74, b5), (.84, dict(drop=.03, lean=6, h=(-.04, .0, .28), el=(1, .3, .2))), (.92, dict(drop=.07, lean=30, h=(-.12, -.56, .14)))]), 5.2, BSB, **BO_, quick=[(.17, .41)]); T('0067', 'barbell-snatch')
+kk = lambda d, **m: {**d, **m}
+seq('Kettlebell One-Arm Snatch', 'g sd.8 tp.8 h.8 q.6 fd.6 co.4', onearm([(0, kh), (.12, dict(drop=.055, lean=52, h=(-.12, -.50, -.26), nod=-12)), (.24, dict(drop=.0, lean=2, h=(-.06, -.50, .30))), (.33, dict(drop=-.012, lean=-3, fp=12, h=(.0, .10, .32), el=(1, .1, -.2))), (.43, dict(drop=.04, lean=2, **KUP)), (.55, dict(drop=.004, **KUP)), (.68, dict(drop=.004, **KUP)), (.80, dict(drop=.01, h=(.0, .0, .40), el=(.9, -.4, -.3))), (.91, dict(drop=.03, lean=20, h=(-.08, -.56, .14)))]), 4.0, KO1, **KOA, quick=[(.24, .43)]); T('0542', 'single-arm-dumbbell-snatch')
+seq('Kettlebell One-Arm Clean and Jerk', 'fd g.9 sd.7 q.8 tr.7 tp.6 h.6', onearm([(0, dict(drop=.20, lean=52, h=(-.13, -.62, .02), nod=-12)), (.12, dict(drop=.04, lean=14, h=(-.08, -.58, .14))), (.19, kp), (.27, dict(drop=.06, lean=3, **KR)), (.36, dict(drop=.004, **KR)), (.43, dict(drop=.004, **KR)), (.49, dict(drop=.06, lean=2, **KR)), (.54, dict(drop=-.02, fp=20, lean=-2, h=(.01, .30, .16), el=(1, -.8, .3), th=(-.9, 0, -.45))), (.60, dict(drop=.12, lean=7, **KUP)), (.69, dict(drop=.004, **KUP)), (.76, dict(drop=.004, **KUP)), (.85, dict(drop=.01, **KR)), (.93, dict(drop=.05, lean=26, h=(-.08, -.56, .16)))]), 5.8, KO1, **KOA, quick=[(.12, .27), (.49, .60)]); T('0537', 'dumbbell-single-arm-clean-and-press')
+# --- burpees
+JA = {**UPJ, 'fw': .16}; 
+seq('Jack Burpee', BM + ' sd.5 ab.4', [(0, STAND), (.12, sq()), (.20, AIR), (.27, PL), (.35, {**PL, 'fw': .20}), (.42, PL), (.50, PL), (.575, AIR), (.65, sq()), (.745, TAKE), (.80, {**UPJ, 'hip': (0, 1.045, -.02), 'fy': .02, 'fp': 32, 'lean': 4, 'h': (.30, .20, .20)}), (.85, {**UPJ, 'fw': .16, 'h': (.18, .56, .06)}), (.93, {**LAND, 'th': (-.6, .3, .8)})], 4.6, BU, **BK); T('0501', 'burpee')
+DST = dict(hip=(0, .950, -.015), lean=2, h=(.07, -.58, .06), th=(0, 0, 1)); DJ = dict(hip=(0, 1.13, -.015), fy=.11, fp=34, lean=0, h=(.07, -.58, .04), th=(0, 0, 1))
+seq('Dumbbell Burpee', BM + ' tp.4 fa.3', [(0, DST), (.12, gsq), (.20, {**AIR, 'hw': (.19, .062, .30)}), (.28, gpl), (.38, glo), (.49, gpl), (.57, {**AIR, 'hw': (.19, .062, .30)}), (.65, gsq), (.75, dict(hip=(0, .74, -.14), lean=34, h=(.07, -.58, .08), th=(0, 0, 1))), (.80, {**DJ, 'hip': (0, 1.02, -.02), 'fy': .01, 'fp': 30}), (.85, DJ), (.92, dict(hip=(0, .82, -.10), lean=22, h=(.07, -.58, .06), th=(0, 0, 1)))], 4.6, GB, **GP); T('1201', 'burpee')
+# --- get-up to a squat, windmills
+def sgu():
+    A = dict(hL=(.02, .64, .0), thL=(-.8, 0, -.5), elL=(1, 0, .3), thR=(-1, 0, 0)); lie = dict(hip=(0, .135, 0), lean=-87, fzL=.46, fzR=.46, hwR=(.60, .045, -.42), flR=1, nod=6, knL=(.2, 1, .2), knR=(.2, 1, .2))
+    elb = {**lie, 'lean': -46, 'pside': -16, 'twist': 20, 'bend': 12, 'hwR': (.50, .045, -.22), 'elR': (.3, -1, -.6), 'look': 10}; hnd = {**lie, 'lean': -30, 'pside': -14, 'twist': 14, 'bend': 6, 'hwR': (.42, .045, -.16), 'elR': (.6, .2, -.8), 'nod': -10}
+    brg = {**hnd, 'hip': (0, .34, .06), 'lean': -30, 'pside': -26, 'fzL': .44, 'fzR': .40}; deep = dict(hip=(0, .34, .20), lean=24, fzL=.42, fzR=.40, fwL=.12, fwR=.12, foL=22, foR=22, knL=(.5, .2, 1), knR=(.5, .2, 1), hR=(.18, -.30, .50), elR=(.6, -.6, -.6), thR=(0, 0, 1), flR=0, nod=-10); st = dict(hip=(0, .932, .40), lean=1, fzL=.42, fzR=.40, hR=(.14, -.60, .02), elR=(.4, 0, -1), thR=(0, 0, 1), flR=0)
+    up = [lie, elb, hnd, brg, deep]; ks = up + [st, {**st, 'hip': (0, .933, .40)}] + up[:0:-1]; n = len(ks)
+    seq('Kettlebell Turkish Get-Up, Squat Style', 'sd co.9 q.9 g.8 fd.7 ob.7 tr.4', [(j / n, {**A, **k}) for j, k in enumerate(ks)], 10.0, dict(fw=.10, fo=12, kn=(.2, 0, 1)), root='fix', arm='mix', palm=False, rig='grip', prop='kettlebell-rack', held='L', fast=True, camera=(1, .24, .75), gear=lambda g: g.mat(-1.1, .9, .9)); T('0551', 'kettlebell-turkish-get-up')
+sgu()
+HP = dict(uR=HIPS['u'], elR=HIPS['el'], ebR=121, twR=40)
+vary('0517', 'kettlebell-windmill', 'Kettlebell Advanced Windmill', keys=lambda K_: [{**{k: v for k, v in q.items() if k not in ('uR', 'ebR')}, **HP} for q in K_], base=dict(elR=None, twR=None))
+vary('0530', 'kettlebell-windmill', 'Kettlebell Double Windmill', held='LR', base=dict(twR=60))
+# --- throws
+seq('Medicine Ball Chest Pass', 'ch tr.7 fd.7 co.4', [(0, dict(h=(-.055, -.10, .37))), (.12, dict(h=(-.055, -.10, .36), lean=-1)), (.24, dict(h=(-.06, -.02, .60), lean=5)), (.36, dict(h=(-.03, .0, .58), lean=4)), (.62, dict(h=(-.05, .0, .56), lean=3)), (.80, dict(h=(-.055, -.10, .37), lean=0))], 2.4, {**SW, **BH}, arm='ik', root='bal', fast=True, gear=thrown((.25, .66), lambda g: V(0, 1.45, 2.2)), camera=(1, .18, .5)); T('1302', 'medicine-ball-throw')
+run_ = lambda fr, **m: {**m}
+seq('Medicine Ball Chest Push with Run Release', 'ch q.7 g.6 tr.7 fd.7 ca.4 co.5', [(0, dict(drop=.10, lean=36, h=(-.055, -.30, .34), fzR=.10, fzL=-.18, fpL=26, hip=(0, 0, -.30))), (.13, dict(drop=.06, lean=22, h=(-.055, -.20, .36), fzR=-.06, fzL=.02, fyL=.12, fpL=20, hip=(0, 0, -.14))), (.25, dict(drop=.05, lean=8, h=(-.055, -.12, .36), fzR=-.22, fpR=26, fzL=.28, hip=(0, 0, .06))), (.34, dict(drop=.045, lean=14, h=(-.06, .04, .60), fzR=-.22, fpR=34, fzL=.28, hip=(0, 0, .14))), (.44, dict(drop=.03, lean=10, h=(-.03, .04, .58), fzR=.02, fyR=.10, fpR=18, fzL=.28, hip=(0, 0, .16))), (.60, dict(drop=.02, lean=4, h=(-.05, .0, .56), fzR=.20, fzL=.28, hip=(0, 0, .16))), (.72, dict(drop=.02, lean=2, h=(-.055, -.10, .40), fzR=.20, fzL=.04, fyL=.10, fpL=14, hip=(0, 0, .02))), (.86, dict(drop=.04, lean=16, h=(-.055, -.20, .36), fzR=.10, fzL=-.18, fpL=10, hip=(0, 0, -.16)))], 3.4, {'fw': .062, 'fo': 6, 'kn': (.12, 0, 1), **BH}, arm='ik', root='high', fast=True, gear=thrown((.345, .66), lambda g: V(0, 1.55, 2.6)), camera=(1, .18, .5)); T('1312', 'medicine-ball-throw')
+# --- jumps
+BRK = dict(bar=(.0, 0), gw=.20, th=(-1, 0, 0), el=(.25, -1, -.55)); bb = get('wide-stance-barbell-squat')['spec']
+seq('Barbell Jump Squat', JM_, [(0, dict(drop=.225, lean=36)), (.28, dict(drop=-.016, lean=6, fp=26)), (.44, dict(drop=-.24 / 1.82 + .02, fy=.14, fp=32, lean=2)), (.60, dict(drop=.05, lean=14, fp=10))], 2.0, {'fw': .095, 'fo': 14, 'kn': (.3, 0, 1), **{k: v for k, v in bb['base'].items() if k in ('bar', 'gw', 'th', 'el')}}, prop='bar', arm='bar', barf='back', rig='grip', root='bal', fast=True, load=.4); T('0053', 'jump-squats')
+ARMC = dict(u=(.20, -.50, .75), el=(.6, -1, -.2), eb=112, tw=70)
+jump('Bodyweight Drop Jump Squat', [(0, SD), (.12, SD), (.20, dict(drop=-.03, fp=20, u=(.24, -1, .3))), (.27, dict(drop=-.06, fy=.05, fp=18, fw=.13, u=(.24, -.8, .6))), (.36, dict(drop=.24, lean=26, fw=.16, fo=24, **ARMC)), (.52, dict(drop=.245, lean=27, fw=.16, fo=24, **ARMC)), (.64, dict(drop=.02, fp=18, fw=.15, lean=6, u=(.24, -1, .1))), (.71, dict(drop=-.06, fy=.05, fp=20, fw=.12)), (.80, dict(drop=.05, lean=10, fp=6))], 2.8); T('3543', 'jump-squats')
+jump('Jump Squat with Arms Up', [(0, dict(drop=.25, lean=44, u=(.10, -1, .34), eb=16)), (.27, {**MID_, 'u': (.16, -.5, .9), 'eb': 90}), (.43, fly(.26, u=(.14, -.45, .90), eb=138)), (.59, {**LN, 'drop': .05, 'lean': 12, 'fp': 12, 'u': (.14, -.8, .6), 'eb': 60})], 2.0); T('0513', 'jump-squats')
+jump('Semi-Squat Jump', [(0, dict(drop=.19, lean=34, u=(.18, -1, .30), eb=10)), (.27, {**MID_, 'u': (.18, -1, .10), 'eb': 8}), (.43, fly(.22, u=(.18, -1, .02), eb=8)), (.59, {**LN, 'drop': .05, 'lean': 12, 'fp': 12, 'u': (.18, -1, .16), 'eb': 8})], 1.9); T('3222', 'jump-squats')
+jump('Astride Jumps', [(0, dict(fw=.045, u=(.16, -1, .05), drop=.012, fp=4)), (.25, dict(fw=.12, u=(.8, -.7, .10), drop=-.064, fy=.06, fp=26)), (.5, dict(fw=.185, u=(1, .12, .10), drop=.028, fp=8)), (.75, dict(fw=.12, u=(.8, -.7, .10), drop=-.064, fy=.06, fp=26))], 1.2, 'ca sd.7 ab.6 q.6 ad.5', dict(eb=8, tw=100, el=(.0, -.2, -1)), camera=(.4, .16, 1)); T('3220', 'jumping-jack')
+def back_jump(d=.80):
+    z = lambda q, **k: {'fz': q, 'hip': (0, 0, q), **k}; A, B = d / 2, -d / 2
+    S_ = [(0, z(A, **SD)), (.13, {**z(A, **LO_), 'hip': (0, 0, A)}), (.20, {**z(A, **MID_), 'hip': (0, 0, A - .10), 'lean': 0}), (.27, {**fly(.20, u=(.18, .2, 1), eb=60), 'fz': 0, 'hip': (0, 0, .02), 'lean': 10}), (.34, {**z(B, **LN), 'drop': .09, 'lean': 30, 'fp': 16, 'hip': (0, 0, B + .10)}), (.40, {**z(B, **LN), 'drop': .15, 'lean': 38, 'hip': (0, 0, B + .02)}), (.52, z(B, **SD))]
+    q = [B, B + d / 2, A]; t = .56
+    for j in range(2):
+        k = 'LR'[j]; o = 'RL'[j]; S_.append((t + .08, {f'fz{k}': (q[j] + q[j + 1]) / 2, f'fy{k}': .07, f'fp{k}': 18, f'fz{o}': q[j], 'hip': (0, 0, (q[j] + q[j + 1]) / 2 - d / 8), 'drop': .014, 'lean': 4, 'u': (.2, -1, .05)})); S_.append((t + .17, {f'fz{k}': q[j + 1] if j else q[2], f'fz{o}': q[j] if j == 0 else q[2], 'hip': (0, 0, (q[j] + q[2]) / 2 if j == 0 else q[2]), f'fp{o}': 16 if j == 0 else 0, 'drop': .02 if j == 0 else .006, 'lean': 2, 'u': (.2, -1, .05)})); t += .18
+    jump('Backward Jump', S_, 3.8, JM_, root='high'); T('1473', 'broad-jump')
+back_jump()

@@ -24,7 +24,7 @@ self.addEventListener('install', e => {
 })
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    Promise.all(keys.filter(k => k !== CACHE && k !== 'opengym-ex3d').map(k => caches.delete(k)))
   ).then(() => self.clients.claim()))
 })
 
@@ -77,7 +77,10 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return
   if (url.pathname.startsWith('/api/')) return    // never cache auth/data
 
-  const isMedia = url.pathname.includes('/img/') || url.pathname.includes('/gif/')
+  // The files of the 3D player are kept by the page itself, across deploys (lib/ex3d-library.js);
+  // only its pictures are ordinary media.
+  if (url.pathname.includes('/ex3d/') && !url.pathname.includes('/ex3d/pics/')) return
+  const isMedia = ['/img/', '/gif/', '/ex3d/pics/'].some(dir => url.pathname.includes(dir))
   if (isMedia) {
     e.respondWith(caches.open(CACHE).then(c => c.match(e.request).then(hit =>
       hit || fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res })

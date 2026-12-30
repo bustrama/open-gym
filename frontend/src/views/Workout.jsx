@@ -4,6 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { useUI } from '../store/useUI.js'
 import { exOr, betterWeight } from '../lib/exercises.js'
+import { prepare } from '../lib/ex3d.js'
 import { usesBar, barWeightFor, plateSplit } from '../lib/bar.js'
 import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, freestyleConfig, defaultConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, insertWarmupRow, removeRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor } from '../lib/history.js'
 import { fmtNum, capWords, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
@@ -631,6 +632,10 @@ function ActiveWorkout() {
     : 0
   const unit = A.entries.length ? unitOf(units, cur) : []
   const unitIdx = units.findIndex(u => u === unit)
+  // The 3D demonstrations of this workout, the exercise on screen first and then the next ones,
+  // fetched while the current set is being done.
+  const ahead = [...units.slice(Math.max(0, unitIdx)), ...units.slice(0, Math.max(0, unitIdx))].flat().map(i => A.entries[i].id).join()
+  useEffect(() => { prepare(ahead.split(',').map(exOr), useStore.getState().S) }, [ahead, S.body, S.exMedia])
   const isSuperset = unit.length > 1
   // Cards show one unit at a time with Prev/Next + swipe; list and compact stack every unit so
   // the whole session is visible and scrollable (Settings → During a workout → Workout view,

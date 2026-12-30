@@ -4,6 +4,15 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  'Animation type': 'Tipo de animação',
+  '3D is available for some exercises. The rest show the GIF.': 'O 3D está disponível para alguns exercícios. Os demais mostram o GIF.',
+  'Full screen': 'Tela cheia',
+  'Drag to turn. Tap a muscle to show only that one.': 'Arraste para girar. Toque em um músculo para mostrar só ele.',
+  'Common mistakes': 'Erros comuns',
+  'Wrong': 'Errado',
+  'Correct': 'Correto',
+  'Play': 'Reproduzir',
+  'Pause': 'Pausar',
   '{0} workouts and {1} weigh-ins were logged on this device while signed out. Add them to your profile, or keep the profile exactly as it is on the server.': '{0} treinos e {1} pesagens foram registrados neste dispositivo sem login. Adicione-os ao seu perfil ou mantenha o perfil exatamente como está no servidor.',
   'Add this device\'s workouts to your profile?': 'Adicionar os treinos deste dispositivo ao seu perfil?',
   'Offline — your changes are saved on this device and sync when you are back online.': 'Offline — suas alterações ficam salvas neste dispositivo e sincronizam assim que você voltar a ficar online.',

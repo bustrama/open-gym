@@ -4,7 +4,7 @@
 import { z } from 'zod'
 import { toolError } from './writer.js'
 import { exerciseExists } from './invariants.js'
-import { allExercises, BODYPARTS, EXDB, registerCustom, EXIDX } from '../../frontend/src/lib/exercises.js'
+import { allExercises, BODYPARTS, CATALOGUE, registerCustom, EXIDX } from '../../frontend/src/lib/exercises.js'
 import { MUSCLES, inMuscleOrder, exerciseMuscleSnapshot } from '../../frontend/src/lib/muscles.js'
 import { cleanupSg } from '../../frontend/src/lib/history.js'
 import { uid } from '../../frontend/src/lib/format.js'
@@ -13,7 +13,7 @@ import { uid } from '../../frontend/src/lib/format.js'
 // i18n.js and cannot load under plain node.
 const EQUIPMENT = (() => {
   const c = {}
-  EXDB.forEach(e => { if (e.eq) c[e.eq] = (c[e.eq] || 0) + 1 })
+  CATALOGUE.forEach(e => { if (e.eq) c[e.eq] = (c[e.eq] || 0) + 1 })
   return Object.keys(c).sort((a, b) => c[b] - c[a] || (a < b ? -1 : 1))
 })()
 const reasonSchema = z.string().max(300).optional().describe('Why — kept in the change history next to the change')
@@ -61,7 +61,7 @@ export function libraryTools(writer) {
         const desc = description ?? (existing ? existing.desc || '' : '')
         finalName = n
         // CustomExForm save — sheets.jsx:818-846.
-        const dup = allExercises(S).find(e => e.n.toLowerCase() === n.toLowerCase() && e.id !== id)
+        const dup = existing?.n.toLowerCase() !== n.toLowerCase() && allExercises(S).find(e => e.n.toLowerCase() === n.toLowerCase() && e.id !== id)
         if (dup) throw toolError('EEXISTS', `"${dup.n}" already exists (${dup.id})`)
         const prim = bp === 'cardio' ? ['cardiovascular system'] : inMuscleOrder(primaries)
         const sm = inMuscleOrder(secondaries.filter(m => !prim.includes(m)))

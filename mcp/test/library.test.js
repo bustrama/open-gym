@@ -16,13 +16,13 @@ const custom = id => (h.srv.state.customEx || []).find(c => c.id === id)
 describe('upsert_custom_exercise', () => {
   test('creates the shape the form saves: muscles in map order, target = first primary given', async () => {
     const r = await h.call('upsert_custom_exercise', {
-      name: 'Landmine Press', body_part: 'shoulders', equipment: 'barbell',
+      name: 'Landmine Press, half-kneeling', body_part: 'shoulders', equipment: 'barbell',
       primary_muscles: ['triceps', 'deltoids'], secondary_muscles: ['chest', 'deltoids', 'serratus'], description: '  half-kneeling  '
     })
     expect(r.created).toBe(true)
     expect(r.exercise_id).toMatch(/^c/)
     expect(custom(r.exercise_id)).toEqual({
-      id: r.exercise_id, n: 'Landmine Press', bp: 'shoulders', desc: 'half-kneeling', tg: 'triceps',
+      id: r.exercise_id, n: 'Landmine Press, half-kneeling', bp: 'shoulders', desc: 'half-kneeling', tg: 'triceps',
       sm: ['chest', 'serratus'], muscleGroups: ['deltoids', 'triceps', 'chest', 'serratus'],
       primaries: ['deltoids', 'triceps'], secondaries: ['chest', 'serratus'], eq: 'barbell', custom: true
     })
@@ -49,6 +49,13 @@ describe('upsert_custom_exercise — an edit changes only what it is given', () 
     const before = { ...custom(r.exercise_id) }
     await h.call('upsert_custom_exercise', { exercise_id: r.exercise_id, name: 'Pendlay Row (mine)' })
     expect(custom(r.exercise_id)).toEqual({ ...before, n: 'Pendlay Row (mine)' })
+  })
+
+  test('one that shares its name with a built-in exercise can still be edited', async () => {
+    const r = await h.call('upsert_custom_exercise', { name: 'Mine', body_part: 'chest', equipment: 'barbell' })
+    custom(r.exercise_id).n = 'Landmine Press'     // made before the catalogue had one
+    await h.call('upsert_custom_exercise', { exercise_id: r.exercise_id, description: 'half-kneeling' })
+    expect(custom(r.exercise_id)).toMatchObject({ n: 'Landmine Press', desc: 'half-kneeling' })
   })
 
   test('a new one needs its name, body part and equipment', async () => {

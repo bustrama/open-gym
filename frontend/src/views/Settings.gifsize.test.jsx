@@ -87,4 +87,13 @@ describe('Settings — exercise animations', () => {
     expect(segButton('Full').getAttribute('aria-pressed')).toBe('true')
     expect(segButton('Hidden').getAttribute('aria-pressed')).toBe('false')
   })
+
+  it('switches between 3D and GIF, and reads a profile without the setting as 3D', () => {
+    mount()
+    expect(segButton('3D').getAttribute('aria-pressed')).toBe('true')
+    act(() => { segButton('GIF').click() })
+    expect(mocks.S.exMedia).toBe('gif')
+    mount()
+    expect(segButton('GIF').getAttribute('aria-pressed')).toBe('true')
+  })
 })

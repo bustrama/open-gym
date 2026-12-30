@@ -21,4 +21,5 @@ git clone --depth 1 https://github.com/hasaneyldrm/exercises-dataset "$tmp"
 mkdir -p media/img media/gif
 cp "$tmp"/images/*.jpg media/img/
 cp "$tmp"/videos/*.gif media/gif/
+sh scripts/ex3d/fetch-data.sh "$PWD/media/ex3d"
 echo "✓ $(ls media/img | wc -l) images, $(ls media/gif | wc -l) GIFs"

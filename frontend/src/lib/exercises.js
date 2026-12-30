@@ -1,4 +1,5 @@
 import { EXDB } from './exercises-data.js'
+import { EX3DDB } from './exercises-3d-data.js'
 import { USER_EXERCISE_MUSCLE_OVERRIDES, exerciseMuscleMetadataFor } from './exercise-muscle-batch-1.js'
 import { t, getVersion, exerciseNameSearchText } from './i18n-core.js'
 
@@ -22,7 +23,9 @@ const catalogueExercise = ex => {
   return out
 }
 
-export const CATALOGUE = EXDB.map(catalogueExercise)
+// EX3DDB: exercises that came with the 3D demonstrations (scripts/ex3d/extra.mjs). They are built-in
+// ones like any other, only without a picture and an animation of the plain set.
+export const CATALOGUE = [...EXDB, ...EX3DDB].map(catalogueExercise)
 
 // The generated dataset already supplies secondary muscles for most exercises. Keep the
 // handful of conservative catalogue additions that are useful to the muscle map here so a
