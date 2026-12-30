@@ -15,7 +15,7 @@ The figures come from [talktofit-3d-exercises](https://github.com/cihataykas/tal
 
 You need a checkout of the library at the `commit` that `map.json` names, with its Python set up as its README says, and ffmpeg.
 
-1. Copy `motions/` over the library's `motions/`.
+1. Copy `motions/` over the library's `motions/`, apply `motions/fingers.patch` there once (`git apply motions/fingers.patch`) and run `python3 motions/fingers.py`: that gives the library a body whose fingers move, for the finger curls.
 2. Change or add the movement in `motions/sets/u_*.py`, copy it over again, and run `python3 motions/build.py <clip>` in the library.
 3. Run `python3 motions/check.py <clip>`. It names every limb that goes into the floor, the equipment or the body. Then look at it from all sides.
 4. Put a new clip under `made` in `map.json`, with the ids it is for.

@@ -201,3 +201,7 @@ def box_band(g): box_seat(g); g.wrap(g.underfoot('L'), lambda i: g.grip('L', i),
 w1('1016', WC, 'Band Wrist Curl', UPK, 2, box_band, None, None); w1('0994', WE, 'Band Reverse Wrist Curl', DNK, 176, box_band, None, None)
 wr('0210', WE, 'Cable Reverse Wrist Curl', 'fa', 176, None, None, keys=DNK, gear=lambda g: (bench_seat(g), (lambda p: (g.bar(), g.cable(p, lambda i: g.mid(i))))(g.tower(1.05, .20, back=1))))
 wrist('Dumbbell Seated One-Arm Rotation', 'fa', 90, 'dumbbell', 'L', keys=[dict(twL=20), dict(twL=165)], sec=3.4); based(u=None, el=None, eb=None, tw=None, uL=(.04, -1, .30), elL=(0, 0, -1), ebL=12, uR=(.06, -1, .30), elR=(.8, 0, -.8), ebR=62, twR=160); tag('0399', J, 'controlled-forearm-pronation-supination')
+# --- the fingers alone: the weight rolls to the fingertips and back into the fist (fi 0 to 1), on the body with fingers that move
+def fingers_(app, name, prop, held, **kw):
+    ex(name, 'fa', [dict(wr=-44, fi=0), dict(wr=-14, fi=1)], 3.4, REP, {**WR, 'tw': 2}, prop=prop, held=held, root='fix', gear=bench_seat, rig='palm-fingers', camera=(1, .30, .8), roll=.0145, **kw); return tag(app, J, 'barbell-wrist-curl' if held is None else 'dumbbell-wrist-curl')
+fingers_('0455', 'Barbell Finger Curls', 'bar-light', None); fingers_('1437', 'Dumbbell Finger Curls', 'dumbbell', 'LR')
