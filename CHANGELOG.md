@@ -4,9 +4,8 @@
 
 **Exercises in 3D**
 
-- 🧍 **A figure you can turn** in place of the GIF, for 1,322 of the 1,324 exercises: drag to look
-  from any side, tap to pause, muscles in colour, male or female after your profile. The two finger
-  curls keep their GIF. The movements come from
+- 🧍 **A figure you can turn** in place of the GIF, for all 1,324 exercises: drag to look from any
+  side, tap to pause, muscles in colour, male or female after your profile. The movements come from
   [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) (MIT) and from clips
   made for this app with its tools.
 - ➕ **385 new exercises** that only the 3D set has, with muscles, equipment and steps like the rest.
