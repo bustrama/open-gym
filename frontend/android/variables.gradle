@@ -3,7 +3,7 @@
 def playStore = project.hasProperty('playStore')
 
 ext {
-    minSdkVersion = 23
+    minSdkVersion = playStore ? 24 : 23 // Play's automatic protection needs 24
     compileSdkVersion = playStore ? 36 : 35
     targetSdkVersion = playStore ? 36 : 35
     androidxActivityVersion = '1.9.2'

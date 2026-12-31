@@ -7,6 +7,7 @@ A second Android build of the same app, for the fork's own Google Play page. The
 |---|---|---|
 | Package name | `ch.duartesantos.opengym` | `com.bustrama.opengym` |
 | Target Android | 35 | 36, which Play asks of new apps |
+| Oldest Android | 6 (23) | 7 (24), for Play's automatic protection |
 | Updates | from Settings, off GitHub releases | from Play only; no row in Settings, no permission to install |
 | Exact alarms | granted at install | allowed by hand: phone settings → Alarms & reminders |
 | Signed with | the fork's key | Google's key; the fork's key only proves who uploads |
