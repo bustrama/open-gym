@@ -161,6 +161,19 @@ describe('Settings — in-app update check', () => {
     expect(checkRow()).toBeTruthy()
   })
 
+  it('a build from Google Play: no check, no row, and the Android-only switches stay', async () => {
+    vi.stubEnv('VITE_PLAY_STORE', '1')
+    mocks.MOBILE = true
+    mocks.android = true
+    await mount()
+    vi.unstubAllEnvs()
+    expect(mocks.checkForUpdate).not.toHaveBeenCalled()
+    expect(updateRow()).toBeUndefined()
+    expect(checkRow()).toBeUndefined()
+    expect(host.textContent).not.toContain('Updates')
+    expect(host.textContent).toContain('Counts down on the lock screen')
+  })
+
   it('a fork build says its releases come from github.com', async () => {
     mocks.MOBILE = true
     mocks.android = true

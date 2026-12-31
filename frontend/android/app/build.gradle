@@ -1,10 +1,14 @@
 apply plugin: 'com.android.application'
 
+// The Google Play build: ./gradlew bundleRelease -PplayStore (docs/PLAY.md). Its own package
+// name, because the original one is upstream's, and a manifest without what Play forbids.
+def playStore = project.hasProperty('playStore')
+
 android {
     namespace "ch.duartesantos.opengym"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ch.duartesantos.opengym"
+        applicationId playStore ? "com.bustrama.opengym" : "ch.duartesantos.opengym"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 22
@@ -16,6 +20,7 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (playStore) sourceSets.release.manifest.srcFile 'src/play/AndroidManifest.xml'
     buildTypes {
         release {
             minifyEnabled false

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged over src/main in the Google Play build only (docs/PLAY.md). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- An app from Play may only be updated by Play. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- Play allows it to alarm, timer and calendar apps only. SCHEDULE_EXACT_ALARM stays: the
+         user can allow it in the phone's settings, and without it the alarms are inexact. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
+</manifest>
