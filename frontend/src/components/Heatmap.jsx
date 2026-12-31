@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { fmtVol, isoOf, todayISO, MONTHS, weekStartOf, weekDayOffset } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
+import { t, term } from '../lib/i18n.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 
 // GitHub-style activity heatmap, shaded by time trained per day.
@@ -44,7 +44,7 @@ export default function Heatmap({ S, onDay }) {
       const a = agg[key]
       const cls = 'hm-c l' + level(a) + (key === todayISO() ? ' today' : '') + (day > today ? ' future' : '')
       cells.push(<div key={d} className={cls}
-        title={key + (a ? ` · ${t(a.n === 1 ? '{0} workout' : '{0} workouts', a.n)} · ${a.min} min · ${fmtVol(a.vol, S.unit)}` : '')}
+        title={key + (a ? ` · ${t(a.n === 1 ? '{0} workout' : '{0} workouts', a.n)} · ${a.min} ${term('min')} · ${fmtVol(a.vol, S.unit)}` : '')}
         {...tappable(a ? () => onDay(key) : undefined)} />)
     }
     cols.push(<div key={wk} className="hm-col">{cells}</div>)
@@ -52,7 +52,7 @@ export default function Heatmap({ S, onDay }) {
 
   return <>
     <div className="hm-wrap" ref={wrapRef}>
-      <div className="hm-months" style={{ marginLeft: 30 }}>{months}</div>
+      <div className="hm-months" style={{ marginInlineStart: 30 }}>{months}</div>
       <div className="hm-body">
         <div className="hm-days">{dayLabels.map((lbl, i) => <span key={i}>{lbl ? t(lbl) : ''}</span>)}</div>
         <div className="hm-grid">{cols}</div>

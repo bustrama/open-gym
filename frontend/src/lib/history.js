@@ -15,7 +15,7 @@ const workRowsForMode = (entry = {}, mode = 'reps') => {
 // React. i18n.js is the Vite half — import.meta.glob over the locale packs, useSyncExternalStore
 // for the hook — and it re-exports this very `t` from core, so nothing changes here except what
 // gets dragged along behind it.
-import { t } from './i18n-core.js'
+import { ltr, signed, t, term } from './i18n-core.js'
 
 // How an exercise is logged (issue #16). This used to be derived from the body part alone,
 // which meant a plank or a farmer's carry could only be timed by filing it under cardio.
@@ -111,7 +111,7 @@ export function setLabel(id, s, cfg) {
   // A set saved by an older build carries no target with it; the set's own fields still say what
   // it was — seconds for a timed set, minutes for cardio — so those are not read back as "0 reps".
   if (!cfg && !(s.r > 0)) { if (s.min > 0 || s.speed > 0) mode = 'cardio'; else if (s.sec > 0) mode = 'time' }
-  if (mode === 'cardio') return `${s.min || 0} min @ ${fmtNum(s.speed || 0)} km/h`
+  if (mode === 'cardio') return `${s.min || 0} ${term('min')} @ ${fmtNum(s.speed || 0)} ${term('km/h')}`
   if (mode === 'time') return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '')
   const bw = isBw({ ...c, id: c.id ?? id })
   // One side's "weight×reps" (or bodyweight "reps" / "+belt × reps"), the same shape a whole
@@ -126,12 +126,12 @@ export function setLabel(id, s, cfg) {
     const partial = s.sides.L.done !== s.sides.R.done
     return ['L', 'R'].map(key => {
       const side = s.sides[key]
-      return `${t(key)} ${partial && !side.done ? '—' : oneSide(side) + effortTail(side)}`
+      return `${t(key)} ${partial && !side.done ? '—' : ltr(oneSide(side) + effortTail(side))}`
     }).join(' · ')
   }
   // Bodyweight reads as what you did — "12", or "+10 × 12" once there is a belt involved —
   // rather than "0×12", which says a set was performed with no weight and means nothing.
-  return oneSide(s) + effortTail(s)
+  return ltr(oneSide(s) + effortTail(s))
 }
 // Default config for a freshly added exercise.
 export function defaultConfig(id, mode) {
@@ -149,8 +149,8 @@ export function exLine(cfg, unit) {
   const mode = modeOf(cfg)
   const n = cfg.sets || 1
   // Added weight reads as added: "+10 kg" on a dip belt, "60 kg" on a barbell.
-  const load = cfg.weight ? ' · ' + (isBw(cfg) ? '+' : '') + fmtNum(cfg.weight) + ' ' + unit : ''
-  if (mode === 'cardio') return `${n} × ${cfg.min || 20} min @ ${fmtNum(cfg.speed || 8)} km/h`
+  const load = cfg.weight ? ' · ' + (isBw(cfg) ? signed('+') : '') + fmtNum(cfg.weight) + ' ' + term(unit) : ''
+  if (mode === 'cardio') return `${n} × ${cfg.min || 20} ${term('min')} @ ${fmtNum(cfg.speed || 8)} ${term('km/h')}`
   if (mode === 'time') return `${n} × ${fmtSec(cfg.sec || 45)}${load}`
   // This is the line with room for it, so the split is spelled out: "3 × 16 · 8/side".
   const split = isPerSide(cfg) ? ' · ' + t('{0}/side', fmtNum(sideReps(cfg.reps))) : ''

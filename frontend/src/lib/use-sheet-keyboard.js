@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import { isRtl } from './i18n-core.js'
 
 /* Keyboard-aware sheets. When the mobile keyboard comes up the layout viewport keeps its
    size, only the visual viewport shrinks — so a bottom sheet with a text input near its
@@ -62,7 +63,8 @@ export function revealChip(strip, chip, pad = 16) {
   const left = c.left - s.left + (strip.scrollLeft || 0)   // chip's offset inside the strip's content
   const right = left + c.width
   let next = strip.scrollLeft || 0
-  if (left - pad < next) next = Math.max(0, left - pad)
+  if (left - pad < next) next = isRtl() ? left - pad : Math.max(0, left - pad)      // right to left counts down from 0
+
   else if (right + pad > next + width) next = right + pad - width
   if (next === (strip.scrollLeft || 0)) return false
   strip.scrollLeft = next

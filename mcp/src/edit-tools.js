@@ -77,7 +77,7 @@ const SETTINGS = {
   sound_on_silent: ['soundOnSilent', z.boolean(), 'Play the timer sound even with the phone on silent'],
   timer_flash: ['timerFlash', z.boolean(), 'Flash the screen when rest is over'],
   keep_awake: ['keepAwake', z.boolean(), 'Keep the screen on during a workout'],
-  lang: ['lang', z.enum(['en', 'de', 'es', 'fr', 'hi', 'hu', 'it', 'ko', 'pl', 'pt', 'pt-BR', 'ru', 'th', 'tr', 'zh']), 'App language'],
+  lang: ['lang', z.enum(['en', 'de', 'es', 'fr', 'he', 'hi', 'hu', 'it', 'ko', 'pl', 'pt', 'pt-BR', 'ru', 'th', 'tr', 'zh']), 'App language'],
   theme: ['theme', z.enum(['dark', 'light', 'system']), 'Colour theme'],
   accent: ['accent', z.enum(Object.keys(ACCENTS)), 'Accent colour'],
   body: ['body', z.enum(['male', 'female']), 'Body figure on the muscle map'],

@@ -16,7 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
+import { t, term, signed } from '../lib/i18n.js'
 import { fmtDate, fmtNum, DAYS } from '../lib/format.js'
 import { exLine } from '../lib/history.js'
 import { DEMO } from '../lib/demo.js'
@@ -471,10 +471,10 @@ function Insights({ S, window: win, compact }) {
       <div className="ins-h">
         <span>{t('Body weight')}</span>
         <span className={'ins-delta' + (bw.delta > 0 ? ' up' : bw.delta < 0 ? ' down' : '')}>
-          {bw.delta > 0 ? '+' : ''}{fmtNum(bw.delta)} {S.unit}{bw.goal != null ? ` · ${t('goal')} ${fmtNum(bw.goal)}` : ''}
+          {bw.delta > 0 ? signed('+') : ''}{fmtNum(bw.delta)} {term(S.unit)}{bw.goal != null ? ` · ${t('goal')} ${fmtNum(bw.goal)}` : ''}
         </span>
       </div>
-      <div className="chart"><LineChart points={bw.points} h={compact ? 96 : 120} unit={S.unit} goal={bw.goal} axes={!compact} /></div>
+      <div className="chart"><LineChart points={bw.points} h={compact ? 96 : 120} unit={term(S.unit)} goal={bw.goal} axes={!compact} /></div>
     </div>}
 
     {!!ins.strength.length && <div className="ins-block">
@@ -536,7 +536,7 @@ function DebriefBody({ p, S }) {
     <DebriefList icon="arrowUp" tint="var(--acc)" title={t('Next time')} items={p.nextTime} />
   </>
 }
-const Delta = ({ v, unit, label }) => <span className={'ins-delta' + (v > 0 ? ' up' : v < 0 ? ' down' : '')}>{v > 0 ? '+' : ''}{fmtNum(v)} {unit} {label}</span>
+const Delta = ({ v, unit, label }) => <span className={'ins-delta' + (v > 0 ? ' up' : v < 0 ? ' down' : '')}>{v > 0 ? signed('+') : ''}{fmtNum(v)} {term(unit)} {label}</span>
 const DebriefList = ({ icon, tint, title, items }) => !!items?.length && <div className="deb-list">
   <div className="deb-list-h" style={{ color: tint }}><Icon name={icon} />{title}</div>
   {items.map((x, i) => <div key={i} className="deb-item">{x}</div>)}
@@ -606,7 +606,7 @@ function ProposalDetail({ entry, S }) {
   const r = b?.routines?.[Math.min(tab, (b?.routines?.length || 1) - 1)]
   const weekDays = useMemo(() => new Set(Object.keys(b?.week || {}).map(Number)), [b])
   return <div className="pdetail">
-    <div className="pcard-hd" style={{ paddingLeft: 0, paddingRight: 0 }}>
+    <div className="pcard-hd" style={{ paddingInlineStart: 0, paddingInlineEnd: 0 }}>
       <div className="pcard-eyebrow">{kind === 'create' ? t('Plan') : kind === 'debrief' ? t('Workout debrief') : t('Suggestions')} · {fmtDate(new Date(entry.at).toISOString().slice(0, 10))}</div>
       <h2 className="pcard-h">{kind === 'create' ? (b?.name || t('Coach plan')) : kind === 'debrief' ? (entry.workout?.name || t('Workout')) : t(entry.decisions?.length === 1 ? '{0} suggestion' : '{0} suggestions', entry.decisions?.length || 0)}</h2>
       {!!entry.summary && <p className="pcard-sum">{entry.summary}</p>}
@@ -625,7 +625,7 @@ function ProposalDetail({ entry, S }) {
 
     {kind === 'create' && b && <>
       <WeekStrip days={weekDays} />
-      {b.routines.length > 1 && <div className="pcard-tabs" style={{ paddingLeft: 0, paddingRight: 0 }}>
+      {b.routines.length > 1 && <div className="pcard-tabs" style={{ paddingInlineStart: 0, paddingInlineEnd: 0 }}>
         {b.routines.map((x, i) => <button key={x.id || i} className={'pcard-tab' + (i === tab ? ' on' : '')} onClick={() => setTab(i)}>{x.emoji} {x.name}</button>)}
       </div>}
       {r && <RoutineBlock r={r} unit={S.unit} />}
@@ -703,7 +703,7 @@ function CohortSheet({ S, update, toast }) {
         <Tile v={d.rankPct != null ? d.rankPct + '%' : '—'} l={t('Your strength rank')} />
       </div>
       {!!d.exercises.length && <div className="ins-block">
-        <div className="ins-h"><span>{t('Estimated 1RM, you vs. median')}</span><span className="dim">{S.unit}</span></div>
+        <div className="ins-h"><span>{t('Estimated 1RM, you vs. median')}</span><span className="dim">{term(S.unit)}</span></div>
         {d.exercises.map(x => {
           const max = Math.max(x.median, x.you || 0) || 1
           return <div key={x.id} className="cmp">
