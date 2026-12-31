@@ -52,6 +52,7 @@ export default function Settings() {
   const [updateInfo, setUpdateInfo] = useState(null) // { hasUpdate, latestVersion, apkUrl, hashUrl } | null
   const [android, setAndroid] = useState(false)
   const [checking, setChecking] = useState(false)
+  const fromPlay = import.meta.env.VITE_PLAY_STORE === '1' // the Google Play build, docs/PLAY.md
 
   useEffect(() => {
     // The in-app updater installs an .apk, so it only applies to the native Android build.
@@ -59,7 +60,7 @@ export default function Settings() {
     // already answers false off the mobile build; the MOBILE check on top keeps the web bundle
     // from even asking (and from calling gitlab.com on every Settings visit).
     if (!MOBILE) return
-    isAndroid().then(ok => { setAndroid(ok); if (ok) checkForUpdate().then(setUpdateInfo).catch(() => {}) })
+    isAndroid().then(ok => { setAndroid(ok); if (ok && !fromPlay) checkForUpdate().then(setUpdateInfo).catch(() => {}) })
   }, [])
 
   // The same check, on demand: the automatic one is silent when it finds nothing or cannot
@@ -423,8 +424,9 @@ export default function Settings() {
     {/* ---------- updates: the last thing on the page, so keeping openGym current is one tap ----------
         On Android the row is always there — it checks on demand and installs when a release is
         newer (checksum verified, see onUpdateRowClick). On the web the app updates with its
-        server, so the row points at the APK for the phone instead. iOS has no APK: nothing. */}
-    {(!MOBILE || android) && <Section title={t('Updates')}
+        server, so the row points at the APK for the phone instead. iOS has no APK: nothing.
+        A build from Google Play is updated by Play, which allows no other way: nothing. */}
+    {(!MOBILE || (android && !fromPlay)) && <Section title={t('Updates')}
       footer={MOBILE ? (updatesFromGitHub() ? t('Releases are checked on github.com. The download is verified against its checksum before the installer opens.') : t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.')) : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
       {MOBILE
         ? <Row icon="download" iconTint="var(--acc)"

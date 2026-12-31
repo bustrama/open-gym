@@ -1,7 +1,11 @@
+// The Google Play build (docs/PLAY.md) targets the Android version Play asks for. The sideloaded
+// APK stays on the one Capacitor 7 is made for.
+def playStore = project.hasProperty('playStore')
+
 ext {
     minSdkVersion = 23
-    compileSdkVersion = 35
-    targetSdkVersion = 35
+    compileSdkVersion = playStore ? 36 : 35
+    targetSdkVersion = playStore ? 36 : 35
     androidxActivityVersion = '1.9.2'
     androidxAppCompatVersion = '1.7.0'
     androidxCoordinatorLayoutVersion = '1.2.0'
@@ -13,4 +17,13 @@ ext {
     androidxJunitVersion = '1.2.1'
     androidxEspressoCoreVersion = '3.6.1'
     cordovaAndroidVersion = '10.1.1'
+}
+
+// The scanner plugin's default CameraX (1.1.0) has native code that phones with 16 KB memory
+// pages cannot load, which Play refuses.
+if (playStore) {
+    ext.androidxCameraCamera2Version = '1.4.2'
+    ext.androidxCameraCoreVersion = '1.4.2'
+    ext.androidxCameraLifecycleVersion = '1.4.2'
+    ext.androidxCameraViewVersion = '1.4.2'
 }

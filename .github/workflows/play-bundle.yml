@@ -1,0 +1,93 @@
+# The app bundle (.aab) for Google Play, signed and ready to upload by hand (docs/PLAY.md).
+#
+# Run it from the Actions tab (Run workflow), then download the bundle from the run's page.
+# It publishes nothing. Each run is version <package.json version>-play.<run number> with
+# versionCode <upstream versionCode> * 1000 + <run number>: Play takes a versionCode only once.
+#
+# Uses the same three repository secrets as android-apk.yml. For Play that key is only the upload
+# key: Google signs what people install with a key of its own.
+name: Google Play bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-bundle
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            frontend/android/**/*.gradle*
+            frontend/android/**/gradle-wrapper.properties
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+
+      - name: Version
+        id: version
+        working-directory: frontend
+        run: |
+          set -eu
+          VER="$(node -p "require('./package.json').version")-play.$GITHUB_RUN_NUMBER"
+          BASE="$(sed -n 's/^ *versionCode \([0-9]*\).*/\1/p' android/app/build.gradle | head -1)"
+          CODE=$((BASE * 1000 + GITHUB_RUN_NUMBER))
+          sed -i -E "s/^( *versionCode )[0-9]+/\1$CODE/; s/^( *versionName )\".*\"/\1\"$VER\"/" android/app/build.gradle
+          grep -E '^ *version(Code|Name) ' android/app/build.gradle
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        working-directory: frontend
+        env:
+          APP_VERSION: ${{ steps.version.outputs.ver }}
+          VITE_PLAY_STORE: '1'
+        run: |
+          set -eu
+          npm run build:mobile
+          cd android
+          ./gradlew --no-daemon bundleRelease -PplayStore
+
+      - name: Sign
+        env:
+          VER: ${{ steps.version.outputs.ver }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          if [ -z "$ANDROID_KEYSTORE_B64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ]; then
+            echo "::error::The signing secrets are not set (ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS)."
+            exit 1
+          fi
+          KS="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$KS"
+          jarsigner -keystore "$KS" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEYSTORE_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "openGym-$VER.aab" \
+            frontend/android/app/build/outputs/bundle/release/app-release.aab "$ANDROID_KEY_ALIAS"
+          jarsigner -verify "openGym-$VER.aab" | grep -q 'jar verified'
+          sha256sum "openGym-$VER.aab"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: openGym-${{ steps.version.outputs.ver }}-play
+          path: openGym-*.aab
+          if-no-files-found: error
